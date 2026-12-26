@@ -68,7 +68,7 @@ if(data.style==='iron'){
  let gold=mat(0xd99c36,.72,.24),redArmor=mat(data.color,.68,.27);
  let face=mesh(new THREE.BoxGeometry(.39,.34,.12),gold,model,[0,2.83,.34]);face.scale.set(.95,1,.65);
  let chin=mesh(new THREE.BoxGeometry(.3,.13,.13),redArmor,model,[0,2.66,.34]);
- for(let side of [-1,1]){let ear=mesh(new THREE.BoxGeometry(.1,.22,.15),gold,model,[side*.39,2.83,0]);let shoulderCap=mesh(new THREE.SphereGeometry(.34,16,12),redArmor,model,[side*.69,2.4,.02]);shoulderCap.scale.set(1.15,.82,1.05);let palm=mesh(new THREE.CircleGeometry(.105,20),mat(0x9ffaff,0,.18,1.5),side===1?armR:armL,[side*.08,-.72,.17]);}
+ for(let side of [-1,1]){let ear=mesh(new THREE.BoxGeometry(.1,.22,.15),gold,model,[side*.39,2.83,0]);let shoulderCap=mesh(new THREE.SphereGeometry(.34,16,12),redArmor,model,[side*.69,2.4,.02]);shoulderCap.scale.set(1.15,.82,1.05);}
 }
 
 let faceMat=skin,eyeMat=mat(data.style==='visor'?0xff263a:0xe9f4ff,0,.18,0.8),black=mat(0x10131a,.1,.7);
