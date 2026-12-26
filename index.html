@@ -211,6 +211,7 @@ function animate(){
   a.phase+=dt*(1.15+(player?0:.17));
   const phase=a.phase+(player?0:1.7);
   const active=a.attack>0;
+  if(!active&&(a.move==='dodge'||a.move==='guard'))a.move='idle';
   a.attack=Math.max(0,a.attack-dt);
   const p=active?1-a.attack/1.05:0;
   // Idle: postura viva, respirazione e piccoli trasferimenti di peso non sincronizzati.
@@ -249,7 +250,7 @@ function animate(){
    if(['iron','visor','ultron','kang','red'].includes(st)){powerArm=.9;styleTilt=-.04}
    if(a.move==='dodge'){
     rootBob=-.22*Math.sin(Math.PI*p);torsoZ=-side*.28*Math.sin(Math.PI*p);
-    legLX=-.55*Math.sin(Math.PI*p);legRX=.3*Math.sin(Math.PI*p);
+    legLX=-.55*Math.sin(Math.PI*p);legRX=.3*Math.sin(Math.PI*p);lunge=-.48*Math.sin(Math.PI*p)*side;
     armRX=-.8*Math.sin(Math.PI*p);armLX=-.45*Math.sin(Math.PI*p);
    }else if(a.move==='guard'){
     armRX=-.65;armLX=-.62;armRZ=-.48;armLZ=.48;torsoZ=-side*.06;
