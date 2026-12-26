@@ -49,6 +49,70 @@ clock=new THREE.Clock();resize();window.addEventListener('resize',resize);render
 function resize(){if(!renderer)return;let w=rendererHost.clientWidth,h=rendererHost.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
 const mat=(c,metal=0,rough=.5,em=0)=>new THREE.MeshStandardMaterial({color:c,metalness:metal,roughness:rough,emissive:c,emissiveIntensity:em});
 function mesh(g,m,parent,pos){let o=new THREE.Mesh(g,m);o.position.set(...pos);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+
+// --- Upgrade visivo: armatura segmentata, dettagli e silhouette più leggibili ---
+function addArmorDetails(model,data,main,accent,metal,skin){
+ const st=data.style, isTech=['iron','ultron','kang','doom','doomsupreme'].includes(st);
+ const isHeavy=['hulk','abom','thanos','sentry'].includes(st);
+ const dark=mat(0x101827,.45,.48), glow=mat(data.accent,.25,.22,.7);
+ // Piastre sovrapposte sul torace e bordi metallici
+ for(let side of [-1,1]){
+  const p=mesh(new THREE.SphereGeometry(isHeavy?.39:.29,18,14),isTech?metal:main,model,[side*.43,2.13,.34]);
+  p.scale.set(1.15,.66,.42);
+  const seam=mesh(new THREE.BoxGeometry(.045,.42,.045),accent,model,[side*.47,2.13,.54]);
+  seam.rotation.z=side*-.12;
+  // Avambracci corazzati e guanti
+  const fore=mesh(new THREE.CylinderGeometry(.19,.23,.34,12),isTech?metal:accent,model,[side*.78,1.72,.02]);
+  fore.rotation.z=side*-.16;
+  const glove=mesh(new THREE.SphereGeometry(.2,14,10),isTech?main:dark,model,[side*.79,1.48,.06]);
+  glove.scale.set(1,.75,1.05);
+  // Schinieri e stivali
+  const shin=mesh(new THREE.BoxGeometry(.34,.48,.22),isTech?metal:main,model,[side*.3,.47,.12]);
+  shin.rotation.z=side*.035;
+  const boot=mesh(new THREE.BoxGeometry(.42,.23,.66),dark,model,[side*.3,.12,.19]);
+  boot.rotation.x=-.04;
+ }
+ // Emblema energetico centrale, con anello luminoso
+ if(isTech||['sentry','marvel','witch','strange','dormammu'].includes(st)){
+  const core=mesh(new THREE.SphereGeometry(.13,20,16),glow,model,[0,2.02,.52]);
+  core.scale.set(1,1,.45);
+  const halo=mesh(new THREE.TorusGeometry(.2,.025,8,32),accent,model,[0,2.02,.5]);
+  halo.scale.set(1,1,.45);
+ }
+ // Dettagli identificativi sui caschi
+ if(st==='iron'){
+  const gold=mat(0xe4b84e,.82,.2), red=mat(0x8e2227,.72,.24);
+  for(let side of [-1,1]){
+   const cheek=mesh(new THREE.BoxGeometry(.12,.25,.17),gold,model,[side*.25,2.76,.29]);
+   cheek.rotation.z=side*.16;
+   mesh(new THREE.BoxGeometry(.14,.035,.04),glow,model,[side*.13,2.91,.37]);
+  }
+  mesh(new THREE.BoxGeometry(.24,.06,.12),red,model,[0,2.68,.34]);
+ }
+ if(st==='loki'){
+  const gold=mat(0xd5b45d,.82,.2);
+  // Piccole placche decorative sul petto e fibbia
+  for(let side of [-1,1]){
+   const plate=mesh(new THREE.BoxGeometry(.12,.38,.09),gold,model,[side*.34,2.0,.46]);
+   plate.rotation.z=side*.25;
+  }
+  mesh(new THREE.BoxGeometry(.22,.19,.08),gold,model,[0,1.29,.43]);
+ }
+ if(st==='thor'||st==='odin'){
+  const silver=mat(0xd5deea,.82,.22);
+  for(let side of [-1,1]){
+   mesh(new THREE.CylinderGeometry(.22,.2,.13,16),silver,model,[side*.78,2.25,0]).rotation.z=Math.PI/2;
+  }
+ }
+ if(st==='thanos'){
+  const gold=mat(0xe1b84f,.82,.2);
+  // Guanto iconico astratto con gemme colorate
+  const gauntlet=mesh(new THREE.BoxGeometry(.25,.36,.23),gold,model,[.84,1.62,.08]);
+  const gems=[0xff3d35,0x39cfff,0x8cff45,0xb65bff,0xffa52f,0xffe45c];
+  gems.forEach((c,i)=>mesh(new THREE.SphereGeometry(.045,10,8),mat(c,.2,.2,.8),model,[.84+(i%2-.5)*.11,1.72-Math.floor(i/2)*.1,.205]));
+ }
+}
+
 function buildFighter(data,x){let root=new THREE.Group();root.position.set(x,0,0);scene.add(root);let model=new THREE.Group();root.add(model);let main=mat(data.color,.38,.35,.08),accent=mat(data.accent,.35,.28,.12),dark=mat(0x182338,.25,.6),skin=mat(data.style==='hulk'||data.style==='abom'?0x7ca66c:0xc9957e,.05,.8),metal=mat(0x8795a7,.8,.25,.08);
 let torso=mesh(new THREE.CapsuleGeometry(.58,.85,6,12),main,model,[0,1.8,0]);torso.scale.set(1.05,1,0.65);
 let chest=mesh(new THREE.BoxGeometry(.72,.58,.12),accent,model,[0,2.0,.38]);chest.rotation.z=.04;
@@ -100,6 +164,7 @@ if(data.style==='iron'){
  jetR=mesh(new THREE.ConeGeometry(.12,.58,12),flameMat,model,[.3,.04,-.02]);jetR.rotation.x=Math.PI;
  jetL.visible=jetR.visible=false;
 }
+addArmorDetails(model,data,main,accent,metal,skin);
 let aura=new THREE.Mesh(new THREE.TorusGeometry(.78,.035,8,48),new THREE.MeshBasicMaterial({color:data.accent,transparent:true,opacity:.35}));aura.rotation.x=Math.PI/2;aura.position.y=.12;root.add(aura);
 return {data,root,model,armL,armR,legL,legR,head,torso,cape,weapon,aura,jetL,jetR,baseX:x,phase:0,attack:0,move:'idle',hurt:0,shield:0};}
 function clearActors(){for(let a of Object.values(actors))scene.remove(a.root);actors={};fx.forEach(f=>scene.remove(f.obj));fx=[]}
