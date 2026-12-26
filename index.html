@@ -60,7 +60,7 @@ const roster=[
 ];
 const $=id=>document.getElementById(id);let hero=roster[0],villain=roster[12],pHP=hero.hp,eHP=villain.hp,energy=0,ended=false,guarding=false,busy=false,scene,camera,renderer,clock,actors={},fx=[],arenaGroup,portal,cameraShake=0;
 const rendererHost=$('arena');
-function init3d(){scene=new THREE.Scene();scene.background=new THREE.Color(0x101a2b);scene.fog=new THREE.Fog(0x101a2b,16,34);camera=new THREE.PerspectiveCamera(42,1,.1,100);camera.position.set(0,5.3,14.5);camera.lookAt(0,2.1,0);renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;rendererHost.appendChild(renderer.domElement);renderer.domElement.style.width='100%';renderer.domElement.style.height='100%';renderer.domElement.style.display='block';
+function init3d(){scene=new THREE.Scene();scene.background=new THREE.Color(0x101a2b);scene.fog=new THREE.Fog(0x101a2b,16,34);camera=new THREE.PerspectiveCamera(42,1,.1,100);camera.position.set(-5.2,7.4,13.8);camera.lookAt(0,1.9,0);renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;rendererHost.appendChild(renderer.domElement);renderer.domElement.style.width='100%';renderer.domElement.style.height='100%';renderer.domElement.style.display='block';
 scene.add(new THREE.HemisphereLight(0xb9d8ff,0x263044,1.7));let key=new THREE.DirectionalLight(0xffe2b0,4.2);key.position.set(-5,9,7);key.castShadow=true;scene.add(key);let rim=new THREE.PointLight(0x3d8cff,34,20);rim.position.set(2,5,-5);scene.add(rim);let warm=new THREE.SpotLight(0xffbd78,38,28,Math.PI/5,.45,1.4);warm.position.set(-6,10,5);warm.target.position.set(0,1,0);scene.add(warm,warm.target);
 let floor=new THREE.Mesh(new THREE.CylinderGeometry(8,8,0.3,96),new THREE.MeshStandardMaterial({color:0x26364b,metalness:.45,roughness:.32}));floor.position.y=-.18;floor.receiveShadow=true;scene.add(floor);let ring=new THREE.Mesh(new THREE.TorusGeometry(7.5,.06,8,100),new THREE.MeshBasicMaterial({color:0xe4b65d}));ring.rotation.x=Math.PI/2;ring.position.y=0;scene.add(ring);
 // Portale dimensionale e cielo stellato per una scena più cinematografica
@@ -242,10 +242,10 @@ function animate(){
  let dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
  let cinematic=Object.values(actors).some(a=>a.attack>0);
  if(camera){
-  camera.position.z=THREE.MathUtils.damp(camera.position.z,cinematic?12.7:14.5,cinematic?3.5:1.8,dt);
-  camera.position.y=THREE.MathUtils.damp(camera.position.y,cinematic?4.7:5.3,2,dt);
-  camera.position.x=THREE.MathUtils.damp(camera.position.x,0,3,dt)+Math.sin(t*82)*cameraShake;
-  camera.lookAt(0,2.05,0);cameraShake*=Math.exp(-dt*5);
+  camera.position.z=THREE.MathUtils.damp(camera.position.z,cinematic?12.8:13.8,cinematic?3.5:1.8,dt);
+  camera.position.y=THREE.MathUtils.damp(camera.position.y,cinematic?6.8:7.4,2,dt);
+  camera.position.x=THREE.MathUtils.damp(camera.position.x,-5.2,3,dt)+Math.sin(t*82)*cameraShake;
+  camera.lookAt(0,1.9,0);cameraShake*=Math.exp(-dt*5);
  }
  for(let a of Object.values(actors)){
   const st=a.data.style,player=a===actors.player,side=player?1:-1;
