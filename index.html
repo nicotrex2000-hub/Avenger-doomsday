@@ -197,8 +197,114 @@ $('attack').onclick=()=>playerMove('attack');$('special').onclick=()=>playerMove
 function fillMenus(){for(let d of [hero,villain]){}$('hero').innerHTML='';$('enemy').innerHTML='';roster.filter(x=>x.kind==='hero').forEach((x)=>{let o=document.createElement('option');o.value=x.id;o.textContent=x.name;$('hero').append(o)});roster.filter(x=>x.kind==='villain').forEach(x=>{let o=document.createElement('option');o.value=x.id;o.textContent=x.name;$('enemy').append(o)});$('hero').value=hero.id;$('enemy').value=villain.id}
 $('hero').onchange=()=>{hero=roster.find(x=>x.id===$('hero').value);setMatch()};$('enemy').onchange=()=>{villain=roster.find(x=>x.id===$('enemy').value);setMatch()};
 let pointer=null;rendererHost.addEventListener('pointerdown',e=>pointer=e.clientX);rendererHost.addEventListener('pointerup',e=>{if(pointer!==null){camera.position.x+=(pointer-e.clientX)*.012;camera.position.x=THREE.MathUtils.clamp(camera.position.x,-3,3);camera.lookAt(0,2.1,0);pointer=null}});
-function animate(){let dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;let cinematic=Object.values(actors).some(a=>a.attack>0);if(camera){camera.position.z=THREE.MathUtils.damp(camera.position.z,cinematic?12.7:14.5,cinematic?3.5:1.8,dt);camera.position.y=THREE.MathUtils.damp(camera.position.y,cinematic?4.7:5.3,2,dt);camera.position.x=THREE.MathUtils.damp(camera.position.x,0,3,dt)+Math.sin(t*82)*cameraShake;camera.lookAt(0,2.05,0);cameraShake*=Math.exp(-dt*5)}for(let a of Object.values(actors)){a.phase+=dt*3;let active=a.attack>0;a.attack=Math.max(0,a.attack-dt);let s=a.attack>0?Math.sin((1-a.attack/1.05)*Math.PI):0;a.model.position.y=Math.sin(t*2+a.baseX)*.035;a.model.rotation.y=(a===actors.player?0:0)+Math.sin(t*1.2+a.baseX)*.035;const st=a.data.style;let rightSwing=-1.8*s,leftSwing=.8*s,bodyTilt=0,hop=0;if(active){if(st==='iron'){rightSwing=-.25*s;leftSwing=-.15*s;bodyTilt=-.16*s;hop=1.05*Math.sin(s*Math.PI);a.armR.rotation.z=-2.45*s;a.armL.rotation.z=.25*s}else if(st==='loki'){rightSwing=-1.8*s;leftSwing=-1.35*s;bodyTilt=-.16*s}else if(['thor','odin','hela'].includes(st)){rightSwing=-2.7*s;leftSwing=-.4*s;bodyTilt=-.18*s}else if(['hulk','thanos','abom'].includes(st)){rightSwing=-1.1*s;leftSwing=-1.1*s;hop=Math.abs(Math.sin(s*Math.PI))*1.05;bodyTilt=.24*s}else if(['witch','dormammu','strange','doom','doomsupreme'].includes(st)){rightSwing=-1.25*s;leftSwing=-1.25*s;bodyTilt=-.12*s}else if(['visor','ultron','kang','red'].includes(st)){rightSwing=-.25*s;leftSwing=-.25*s;bodyTilt=-.2*s}else if(st==='panther'){rightSwing=-2.4*s;leftSwing=-2.1*s;bodyTilt=.2*s}else if(st==='cap'){rightSwing=-2.5*s;leftSwing=-.2*s}}a.armR.rotation.x=active?rightSwing:Math.sin(t*2+a.baseX)*.06;if(!(active&&st==='iron'))a.armR.rotation.z=THREE.MathUtils.damp(a.armR.rotation.z,0,9,dt);a.armL.rotation.x=active?leftSwing:Math.sin(t*2.2)*.05;a.model.rotation.z=active?bodyTilt:Math.sin(t*1.2+a.baseX)*.035;a.model.position.y=Math.sin(t*2+a.baseX)*.035+hop;if(a.jetL){a.jetL.visible=active;a.jetR.visible=active;a.jetL.scale.y=a.jetR.scale.y=.8+Math.random()*.7;}a.legL.rotation.x=active?-.5*s:Math.sin(t*2+a.baseX)*.08;a.legR.rotation.x=active?.5*s:Math.sin(t*2+a.baseX+Math.PI)*.08;if(a.move==='dodge')a.root.rotation.z=Math.sin(t*18)*.4;else a.root.rotation.z=THREE.MathUtils.damp(a.root.rotation.z,0,7,dt);a.aura.rotation.z+=dt*.7;a.aura.material.opacity=.25+Math.sin(t*3)*.12;if(a.hurt>0){a.hurt-=dt;a.root.position.x=a.baseX+(Math.random()-.5)*.12}else a.root.position.x=THREE.MathUtils.damp(a.root.position.x,a.baseX,5,dt)}
-for(let i=fx.length-1;i>=0;i--){let f=fx[i];f.life-=dt;f.obj.scale.setScalar(1+(1-f.life)*3);f.obj.children.forEach(o=>{o.material.opacity=Math.max(0,f.life)});if(f.life<=0){scene.remove(f.obj);fx.splice(i,1)}}
-portal.rotation.z=Math.sin(t*.25)*.035;portal.children.forEach((o,i)=>{if(i<3)o.rotation.z=(i%2?1:-1)*t*(.08+i*.035)});if(renderer)renderer.render(scene,camera)}
-try{init3d();fillMenus();setMatch()}catch(e){$('arena').innerHTML='<div style="padding:24px;color:white">Il motore 3D non è disponibile in questo browser. Apri la pagina con Chrome aggiornato e connessione internet.</div>';console.error(e)}
+function animate(){
+ let dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
+ let cinematic=Object.values(actors).some(a=>a.attack>0);
+ if(camera){
+  camera.position.z=THREE.MathUtils.damp(camera.position.z,cinematic?12.7:14.5,cinematic?3.5:1.8,dt);
+  camera.position.y=THREE.MathUtils.damp(camera.position.y,cinematic?4.7:5.3,2,dt);
+  camera.position.x=THREE.MathUtils.damp(camera.position.x,0,3,dt)+Math.sin(t*82)*cameraShake;
+  camera.lookAt(0,2.05,0);cameraShake*=Math.exp(-dt*5);
+ }
+ for(let a of Object.values(actors)){
+  const st=a.data.style,player=a===actors.player,side=player?1:-1;
+  a.phase+=dt*(1.15+(player?0:.17));
+  const phase=a.phase+(player?0:1.7);
+  const active=a.attack>0;
+  a.attack=Math.max(0,a.attack-dt);
+  const p=active?1-a.attack/1.05:0;
+  // Idle: postura viva, respirazione e piccoli trasferimenti di peso non sincronizzati.
+  const breathe=Math.sin(t*1.65+(player?0:1.2));
+  const weight=Math.sin(phase*1.13);
+  const step=Math.sin(phase*2.05);
+  let armRX=.10+Math.sin(phase*1.72+.4)*.075;
+  let armLX=-.08+Math.sin(phase*1.51+2.1)*.065;
+  let armRZ=-.10+Math.sin(phase*1.3)*.035;
+  let armLZ=.10+Math.sin(phase*1.4+1.5)*.035;
+  let legLX=Math.sin(phase*1.8)*.035;
+  let legRX=Math.sin(phase*1.8+2.0)*.035;
+  let torsoX=0,torsoY=Math.sin(phase*.8)*.025,torsoZ=weight*.018;
+  let rootBob=Math.max(0,Math.sin(phase*2.05))*.018;
+  let lunge=0,hop=0;
+  // Guardia: gomiti raccolti, busto protetto, gambe in appoggio.
+  if(a.move==='guard'){
+   armRX=-.55;armLX=-.48;armRZ=-.42;armLZ=.42;torsoZ=-side*.045;
+  }
+  // Schivata: abbassamento e spostamento del peso, senza rotazione da marionetta.
+  if(a.move==='dodge'){
+   const d=Math.min(1,(t-(a.dodgeStart||t))/.28);
+   rootBob-=.18*Math.sin(Math.PI*Math.max(0,Math.min(1,d)));
+   torsoZ=-side*.22;legLX=-.38;legRX=.22;armRX=-.75;armLX=-.35;
+  }
+  if(active){
+   const wind=Math.max(0,Math.min(1,p/.28));
+   const strike=Math.max(0,Math.min(1,(p-.28)/.25));
+   const recover=Math.max(0,Math.min(1,(p-.53)/.47));
+   const hit= Math.sin(strike*Math.PI*.5);
+   const recoil=Math.sin(recover*Math.PI*.5);
+   let powerArm=1.0,styleTilt=0;
+   if(['hulk','thanos','abom'].includes(st)){powerArm=1.28;styleTilt=.12}
+   if(['thor','odin','hela'].includes(st)){powerArm=1.35;styleTilt=-.08}
+   if(['witch','dormammu','strange','doom','doomsupreme'].includes(st)){powerArm=.75;styleTilt=-.06}
+   if(['iron','visor','ultron','kang','red'].includes(st)){powerArm=.9;styleTilt=-.04}
+   if(a.move==='dodge'){
+    rootBob=-.22*Math.sin(Math.PI*p);torsoZ=-side*.28*Math.sin(Math.PI*p);
+    legLX=-.55*Math.sin(Math.PI*p);legRX=.3*Math.sin(Math.PI*p);
+    armRX=-.8*Math.sin(Math.PI*p);armLX=-.45*Math.sin(Math.PI*p);
+   }else if(a.move==='guard'){
+    armRX=-.65;armLX=-.62;armRZ=-.48;armLZ=.48;torsoZ=-side*.06;
+   }else{
+    // Caricamento, colpo e recupero: il busto guida, il braccio segue.
+    armRX=.18-1.75*powerArm*hit+.42*recoil;
+    armLX=-.12+.48*hit-.2*recoil;
+    armRZ=-.12-.18*hit;armLZ=.12+.12*hit;
+    torsoY=side*(.10*wind-.24*hit+.08*recoil);
+    torsoZ=styleTilt*hit;
+    torsoX=-.08*wind+.12*hit-.04*recoil;
+    legLX=-.12*wind-.16*hit+.08*recoil;
+    legRX=.10*wind+.24*hit-.08*recoil;
+    lunge=.28*Math.sin(Math.PI*p)*side;
+    if(st==='iron'){
+     armRX=.15-.5*hit;armLX=-.12-.3*hit;hop=.42*Math.sin(Math.PI*p);
+     a.armR.rotation.z=-.5*hit;
+    }
+    if(['hulk','thanos','abom'].includes(st)){hop=.12*Math.sin(Math.PI*p);rootBob+=.04*hit}
+    if(['witch','dormammu','strange','doom','doomsupreme'].includes(st)){
+     armRX=-.55-.35*hit;armLX=-.5-.28*hit;armRZ=-.35;armLZ=.35;
+    }
+   }
+  }
+  a.model.position.y=rootBob+hop+breathe*.018;
+  a.model.rotation.x=torsoX;
+  a.model.rotation.y=torsoY;
+  a.model.rotation.z=torsoZ;
+  a.armR.rotation.x=armRX;
+  if(!(active&&st==='iron'))a.armR.rotation.z=THREE.MathUtils.damp(a.armR.rotation.z,armRZ,10,dt);
+  a.armL.rotation.x=armLX;a.armL.rotation.z=armLZ;
+  a.legL.rotation.x=legLX;a.legR.rotation.x=legRX;
+  a.root.position.x=THREE.MathUtils.damp(a.root.position.x,a.baseX+lunge,active?8:4,dt);
+  a.root.rotation.z=THREE.MathUtils.damp(a.root.rotation.z,a.hurt>0?side*.12:0,7,dt);
+  if(a.hurt>0){
+   a.hurt-=dt;
+   a.model.rotation.x-=.13;
+   a.model.rotation.z+=side*.08;
+  }
+  if(a.jetL){
+   a.jetL.visible=active&&st==='iron';
+   a.jetR.visible=active&&st==='iron';
+   const flame=.75+Math.sin(t*31)*.18+Math.random()*.12;
+   a.jetL.scale.y=a.jetR.scale.y=flame;
+  }
+  if(a.cape){a.cape.rotation.x=-.16+Math.sin(phase*1.3)*.035+(active?-.12*Math.sin(Math.PI*p):0);a.cape.rotation.z=Math.sin(phase*1.1)*.025}
+  a.aura.rotation.z+=dt*.7;a.aura.material.opacity=.25+Math.sin(t*3+(player?0:1))* .12;
+ }
+ for(let i=fx.length-1;i>=0;i--){
+  let f=fx[i];f.life-=dt;f.obj.scale.setScalar(1+(1-f.life)*3);
+  f.obj.children.forEach(o=>{o.material.opacity=Math.max(0,f.life)});
+  if(f.life<=0){scene.remove(f.obj);fx.splice(i,1)}
+ }
+ portal.rotation.z=Math.sin(t*.25)*.035;
+ portal.children.forEach((o,i)=>{if(i<3)o.rotation.z=(i%2?1:-1)*t*(.08+i*.035)});
+ if(renderer)renderer.render(scene,camera);
+}
 </script></body></html>
