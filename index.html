@@ -358,4 +358,13 @@ function animate(){
  portal.children.forEach((o,i)=>{if(i<3)o.rotation.z=(i%2?1:-1)*t*(.08+i*.035)});
  if(renderer)renderer.render(scene,camera);
 }
+// Avvio dell'interfaccia e dell'arena: senza queste chiamate la pagina resta vuota.
+fillMenus();
+try {
+ init3d();
+ setMatch();
+} catch (error) {
+ console.error('Errore avvio arena 3D:', error);
+ $('status').textContent='Arena 3D non disponibile su questo dispositivo. Puoi comunque scegliere i combattenti.';
+}
 </script></body></html>
