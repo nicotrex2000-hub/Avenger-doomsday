@@ -432,7 +432,7 @@ function makeSculptedBody(data){
  const main=new THREE.Color(data.color),accent=new THREE.Color(data.accent);
  const muscular=['hulk','abom','thanos','venom','sentry','dormammu','doomsupreme'].includes(id);
  const slender=['witch','hela','loki','ebony','proxima','wasp','marvel','strange'].includes(id);
- const shoulder=muscular?.78:slender?.61:.69;
+ const shoulder=muscular ? 0.78 : (slender ? 0.61 : 0.69);
  const headScale=['modok','thanos','hulk','abom','venom'].includes(id)?1.12:1;
  const parts=[
   [[0,1.12,0],[.47,.43,.34]],[[0,1.78,0],[.57,.69,.38]],[[0,2.12,.015],[.62,.42,.41]],
@@ -492,7 +492,7 @@ function makeSculptedBody(data){
   colors.push(c.r,c.g,c.b);
  }
  geometry.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
- const material=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.48,metalness:['iron','doom','ultron','kang','doomsupreme','visor'].includes(style)?.68:.2});
+ const material=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.48,metalness:['iron','doom','ultron','kang','doomsupreme','visor'].includes(style) ? 0.68 : 0.2});
  const body=new THREE.Mesh(geometry,material);body.castShadow=true;body.receiveShadow=true;
  const group=new THREE.Group();group.add(body);
  const mat=(color,metalness=.35,roughness=.38)=>new THREE.MeshStandardMaterial({color,metalness,roughness});
@@ -514,7 +514,7 @@ function makeSculptedBody(data){
  if(id==='falcon'){addWing(-1);addWing(1);const pack=new THREE.Mesh(new THREE.SphereGeometry(.32,24,18),metal);pack.scale.set(1,.8,.55);pack.position.set(0,2.05,-.4);group.add(pack)}
  if(id==='vision'){const gem=new THREE.Mesh(new THREE.OctahedronGeometry(.13,2),glow);gem.position.set(0,2.95,.31);group.add(gem)}
  if(id==='witch'||id==='magneto'){const crown=new THREE.Mesh(new THREE.TorusGeometry(.38,.07,10,40),metal);crown.position.set(0,3.14,0);crown.rotation.x=Math.PI/2;group.add(crown)}
- if(id==='doom'||id==='doomsupreme'){const hood=new THREE.Mesh(new THREE.SphereGeometry(.39,24,18,0,Math.PI*2,0,Math.PI*.65),cloth);hood.position.set(0,2.99,-.04);group.add(hood);addCape();const mask=new THREE.Mesh(new THREE.CapsuleGeometry(.16,.3,5,12),metal);mask.scale.set(1,.9,.42);mask.position.set(0,2.88,.27);group.add(mask)}
+ if(id==='doom'||id==='doomsupreme'){const hood=new THREE.Mesh(new THREE.SphereGeometry(.39,24,18,0,Math.PI*2,0,Math.PI*.65),cloth);hood.position.set(0,2.99,-.04);group.add(hood);const mask=new THREE.Mesh(new THREE.CapsuleGeometry(.16,.3,5,12),metal);mask.scale.set(1,.9,.42);mask.position.set(0,2.88,.27);group.add(mask)}
  if(id==='venom'||id==='knull'){for(let side of [-1,1]){const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(side*.4,2.2,-.2),new THREE.Vector3(side*.85,2.65,-.45),new THREE.Vector3(side*1.05,1.8,-.25),new THREE.Vector3(side*.8,1.2,.05)]);group.add(new THREE.Mesh(new THREE.TubeGeometry(curve,22,.075,9,false),cloth))}}
  if(id==='ultron'||id==='vision'||id==='modok'){const crest=new THREE.Mesh(new THREE.ConeGeometry(.17,.48,16),metal);crest.position.set(0,3.32,0);group.add(crest)}
  if(id==='goblin'){for(let side of [-1,1])addHorn(side,.38);const glider=new THREE.Mesh(new THREE.BoxGeometry(1.5,.08,.5),metal);glider.position.set(0,.35,-.72);group.add(glider)}
