@@ -124,11 +124,11 @@ function campaignLoadFight(){
  $('log').textContent='SCENA: '+stage[0]+'. '+stage[2]+'. Sconfiggi '+villain.name+'!';
  $('replayButton').textContent='↻ RIGIOCA';
 }
-function startCampaign(){campaignActive=true;campaignRound=1;campaignPendingWin=false;$('enemyPicker').hidden=true;$('enemyHeading').textContent='☠ AVVERSARIO DELLA MISSIONE';$('settingsMenu').hidden=true;$('settingsButton').setAttribute('aria-expanded','false');campaignLoadFight();}
+function startCampaign(){campaignActive=true;campaignRound=1;campaignPendingWin=false;window.persistGameSave?.();$('enemyPicker').hidden=true;$('enemyHeading').textContent='☠ AVVERSARIO DELLA MISSIONE';$('settingsMenu').hidden=true;$('settingsButton').setAttribute('aria-expanded','false');campaignLoadFight();}
 function campaignReplay(){
  if(!campaignActive){setMatch();return}
- if(campaignPendingWin){if(campaignRound>=50){campaignActive=false;campaignRound=0;$('campaignProgress').hidden=true;$('replayButton').textContent='↻ RIGIOCA';setMatch();return}campaignRound++;}
- campaignLoadFight();
+ if(campaignPendingWin){if(campaignRound>=50){campaignActive=false;campaignRound=0;$('campaignProgress').hidden=true;$('replayButton').textContent='↻ RIGIOCA';setMatch();window.persistGameSave?.();return}campaignRound++;}
+ campaignLoadFight();window.persistGameSave?.();
 }
 
 const $=id=>document.getElementById(id);let hero=roster.find(x=>x.id==='thor'),villain=roster.find(x=>x.id==='doom'),pHP=hero.hp,eHP=villain.hp,energy=0,ended=false,guarding=false,busy=false,scene,camera,renderer,clock,actors={},fx=[],arenaGroup,portal,cameraShake=0,cameraOrbit={yaw:Math.atan2(-3.8,12.2),pitch:Math.atan2(8.4-2,Math.hypot(3.8,12.2)),radius:Math.hypot(3.8,12.2,6.4)},cameraTarget={x:-.1,y:2,z:0};
@@ -743,7 +743,7 @@ $('settingsButton').addEventListener('click',()=>{const menu=$('settingsMenu'),o
 $('musicSelect').addEventListener('change',applyMusicChoice);
 $('musicVolume').addEventListener('input',()=>applyVolume('music'));
 $('effectsVolume').addEventListener('input',()=>applyVolume('effects'));
-$('arenaSelect').addEventListener('change',()=>applyArenaTheme($('arenaSelect').value));
+$('arenaSelect').addEventListener('change',()=>{applyArenaTheme($('arenaSelect').value);window.persistGameSave?.()});
 document.addEventListener('click',e=>{if(!$('settingsMenu').hidden&&!$('settingsMenu').contains(e.target)&&e.target!==$('settingsButton')){$('settingsMenu').hidden=true;$('settingsButton').setAttribute('aria-expanded','false')}});
 
 function play(a,move){a.move=move;a.attack=1.05;a.phase=0}
@@ -781,14 +781,14 @@ function damage(attacker,target,amount,kind='attack'){
  let flash=$('impactFlash');if(flash){flash.style.opacity='.32';setTimeout(()=>flash.style.opacity='0',75)}
  updateHud()
 }
-function finishCheck(){if(eHP<=0||pHP<=0){ended=true;busy=false;let won=eHP<=0;let defeated=won?actors.enemy:actors.player;if(defeated){defeated.dead=true;defeated.deathProgress=0;playOrganicAnimation(defeated,[/death/i,/die/i],true)}$('status').textContent=won?'VITTORIA':'ANNIENTATO';$('outcomeText').textContent=won?(campaignActive&&campaignRound===50?'CAMPAGNA COMPLETATA!':'VITTORIA'):'ANNIENTATO';$('outcomeOverlay').classList.toggle('lost',!won);$('outcomeOverlay').classList.add('show');if(campaignActive){campaignPendingWin=won;$('replayButton').textContent=won?(campaignRound===50?'TORNA ALL’ARENA':'PROSSIMO SCONTRO'):'↻ RIPROVA SCONTRO';if(won)log(campaignRound===50?'GALACTUS È STATO SCONFITTO: CAMPAGNA COMPLETATA!':'SCONTRO '+campaignRound+'/50 COMPLETATO!');else log('Riprova lo scontro '+campaignRound+'/50.')}else log(eHP<=0?'VITTORIA: '+villain.name+' sconfitto!':'Sei stato sconfitto da '+villain.name+'.');updateHud();return true}return false}
+function finishCheck(){if(eHP<=0||pHP<=0){ended=true;busy=false;let won=eHP<=0;let defeated=won?actors.enemy:actors.player;if(defeated){defeated.dead=true;defeated.deathProgress=0;playOrganicAnimation(defeated,[/death/i,/die/i],true)}$('status').textContent=won?'VITTORIA':'ANNIENTATO';$('outcomeText').textContent=won?(campaignActive&&campaignRound===50?'CAMPAGNA COMPLETATA!':'VITTORIA'):'ANNIENTATO';$('outcomeOverlay').classList.toggle('lost',!won);$('outcomeOverlay').classList.add('show');if(campaignActive){campaignPendingWin=won;window.persistGameSave?.();$('replayButton').textContent=won?(campaignRound===50?'TORNA ALL’ARENA':'PROSSIMO SCONTRO'):'↻ RIPROVA SCONTRO';if(won)log(campaignRound===50?'GALACTUS È STATO SCONFITTO: CAMPAGNA COMPLETATA!':'SCONTRO '+campaignRound+'/50 COMPLETATO!');else log('Riprova lo scontro '+campaignRound+'/50.')}else log(eHP<=0?'VITTORIA: '+villain.name+' sconfitto!':'Sei stato sconfitto da '+villain.name+'.');updateHud();return true}return false}
 function enemyAI(){if(ended)return;setTimeout(()=>{if(ended)return;let special=Math.random()<.28;let move=special?villain.move:'Attacco '+villain.name;let dmg=(special?villain.power:villain.atk)+Math.floor(Math.random()*7);if(campaignActive&&villain.id==='galactus')dmg=43;log(villain.name+' usa '+move+'!');damage(actors.enemy,actors.player,dmg,special?'special':'attack');guarding=false;if(finishCheck()){busy=false;updateHud();return}busy=false;updateHud()},650)}
 function playerMove(type){if(ended||busy)return;busy=true;let move=type==='special'?hero.move:type==='dodge'?'Schivata '+hero.name:type==='guard'?'Guardia '+hero.name:'Colpo '+hero.name; if(type==='dodge'){combatSound(hero,'dodge');play(actors.player,'dodge');playOrganicAnimation(actors.player,[/roll/i,/dodge/i,/jump/i],true);actors.player.root.position.x-=.8;setTimeout(()=>{if(actors.player)actors.player.root.position.x=-3.1},420);log(hero.name+' schiva il prossimo attacco.');guarding=true;setTimeout(()=>{busy=false;enemyAI();updateHud()},300);return}
 if(type==='guard'){combatSound(hero,'guard');play(actors.player,'guard');playOrganicAnimation(actors.player,[/block/i,/guard/i],true);guarding=true;log(hero.name+' si mette in guardia.');setTimeout(()=>{busy=false;enemyAI();updateHud()},300);return}
 let dmg=type==='special'?hero.power+Math.floor(Math.random()*9):hero.atk+Math.floor(Math.random()*7);if(hero.id==='totti')dmg=Infinity;if(hero.id==='stark'&&(villain.id==='doom'||villain.id==='doomsupreme'))dmg=Math.round(dmg*(type==='special'?1.65:1.3));if(type==='special'){energy=0;log(hero.name+' esegue '+hero.move+'!')}else log(hero.name+' colpisce con un attacco base!');damage(actors.player,actors.enemy,dmg,type);if(finishCheck())return;setTimeout(()=>{busy=false;enemyAI();updateHud()},250)}
 $('attack').onclick=()=>playerMove('attack');$('special').onclick=()=>playerMove('special');$('dodge').onclick=()=>playerMove('dodge');$('guard').onclick=()=>playerMove('guard');$('reset').onclick=()=>{campaignActive=false;campaignRound=0;$('campaignProgress').hidden=true;$('enemyPicker').hidden=false;$('enemyHeading').textContent='☠ Scegli chi sconfiggere';$('replayButton').textContent='↻ RIGIOCA';setMatch()};$('replayButton').onclick=campaignReplay;$('startCampaign').onclick=startCampaign;
 function fillMenus(){for(let d of [hero,villain]){}$('hero').innerHTML='';$('enemy').innerHTML='';roster.filter(x=>x.kind==='hero').forEach((x)=>{let o=document.createElement('option');o.value=x.id;o.textContent=x.name;$('hero').append(o)});roster.filter(x=>x.kind==='villain').forEach(x=>{let o=document.createElement('option');o.value=x.id;o.textContent=x.name;$('enemy').append(o)});$('hero').value=hero.id;$('enemy').value=villain.id}
-$('hero').onchange=()=>{hero=roster.find(x=>x.id===$('hero').value);setMatch()};$('enemy').onchange=()=>{if(campaignActive)return;villain=roster.find(x=>x.id===$('enemy').value);setMatch()};
+$('hero').onchange=()=>{hero=roster.find(x=>x.id===$('hero').value);setMatch();window.persistGameSave?.()};$('enemy').onchange=()=>{if(campaignActive)return;villain=roster.find(x=>x.id===$('enemy').value);setMatch()};
 function installCameraDrag(){const el=renderer.domElement,pointers=new Map();let last=null,pinchStart=null;const distance=()=>{const p=[...pointers.values()];return Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)};el.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});el.setPointerCapture(e.pointerId);if(pointers.size===1)last={id:e.pointerId,x:e.clientX,y:e.clientY};else if(pointers.size===2){pinchStart={distance:Math.max(1,distance()),radius:cameraOrbit.radius};last=null}});el.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size>=2){if(!pinchStart)pinchStart={distance:Math.max(1,distance()),radius:cameraOrbit.radius};cameraOrbit.radius=THREE.MathUtils.clamp(pinchStart.radius*pinchStart.distance/Math.max(1,distance()),6,24);return}if(!last||last.id!==e.pointerId){last={id:e.pointerId,x:e.clientX,y:e.clientY};return}let dx=e.clientX-last.x,dy=e.clientY-last.y;last.x=e.clientX;last.y=e.clientY;cameraOrbit.yaw-=dx*.008;cameraOrbit.pitch=THREE.MathUtils.clamp(cameraOrbit.pitch+dy*.006,.22,1.28)});const stop=e=>{pointers.delete(e.pointerId);if(pointers.size<2)pinchStart=null;if(pointers.size===1){const [id,p]=[...pointers.entries()][0];last={id,x:p.x,y:p.y}}else last=null};el.addEventListener('pointerup',stop);el.addEventListener('pointercancel',stop)}
 function breatheSafe(phase){return Math.sin(phase*1.65)}
 function animate(){
@@ -928,6 +928,8 @@ fillMenus();
 try {
  init3d();
  setMatch();
+ window.gameSaveAPI={getState(){return {heroId:hero.id,campaignActive:!!campaignActive,campaignRound:campaignActive?(campaignPendingWin&&campaignRound<50?campaignRound+1:campaignRound):0,arenaId:$('arenaSelect').value};},applyState(state){if(state&&state.heroId){const savedHero=roster.find(x=>x.kind==='hero'&&x.id===state.heroId);if(savedHero)hero=savedHero;}fillMenus();if(state&&state.arenaId&&arenaThemes[state.arenaId]){$('arenaSelect').value=state.arenaId;applyArenaTheme(state.arenaId);}campaignActive=!!(state&&state.campaignActive&&Number(state.campaignRound)>0);campaignRound=campaignActive?Math.min(50,Math.max(1,Number(state.campaignRound)||1)):0;campaignPendingWin=false;if(campaignActive){$('enemyPicker').hidden=true;$('enemyHeading').textContent='☠ AVVERSARIO DELLA MISSIONE';campaignLoadFight();}else{campaignRound=0;$('campaignProgress').hidden=true;$('enemyPicker').hidden=false;$('enemyHeading').textContent='☠ Scegli chi sconfiggere';setMatch();}}};
+ window.dispatchEvent(new Event('game-api-ready'));
 } catch (error) {
  console.error('Errore avvio arena 3D:', error);
  $('status').textContent='Arena 3D non disponibile su questo dispositivo. Puoi comunque scegliere i combattenti.';
@@ -942,7 +944,10 @@ try {
  const rTab=document.getElementById('showRegister'),lTab=document.getElementById('showLogin');
  const forgot=document.getElementById('forgotPassword'),cancelReset=document.getElementById('cancelReset');
  const configured=SUPABASE_URL.startsWith('https://')&&!SUPABASE_URL.includes('INSERISCI_QUI')&&SUPABASE_ANON_KEY.length>20&&!SUPABASE_ANON_KEY.includes('INSERISCI_QUI');
- let client=null,recoveryMode=false;
+ let client=null,recoveryMode=false,activeSession=null,loadedUserId=null,saveTimer=null;
+ async function restoreSession(session){activeSession=session||null;if(!session){enter();return;}const api=window.gameSaveAPI;if(api&&loadedUserId!==session.user.id){const {data,error}=await client.from('game_saves').select('hero_id,campaign_round,campaign_active,arena_id').eq('user_id',session.user.id).maybeSingle();if(!error&&data){api.applyState({heroId:data.hero_id,campaignRound:data.campaign_round,campaignActive:data.campaign_active,arenaId:data.arena_id});}else if(error)console.warn('Caricamento salvataggio:',error.message);loadedUserId=session.user.id;}enter();}
+ window.persistGameSave=function(){if(!activeSession||!window.gameSaveAPI||loadedUserId!==activeSession.user.id)return;clearTimeout(saveTimer);saveTimer=setTimeout(async()=>{const state=window.gameSaveAPI.getState();const {error}=await client.from('game_saves').upsert({user_id:activeSession.user.id,hero_id:state.heroId,campaign_round:state.campaignRound,campaign_active:state.campaignActive,arena_id:state.arenaId,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(error)console.warn('Salvataggio cloud non riuscito:',error.message);},500);}
+ window.addEventListener('game-api-ready',()=>{if(activeSession)restoreSession(activeSession);});
  function say(t,ok=false){msg.textContent=t;msg.style.color=ok?'#9de5b0':'#ff9b91'}
  function show(which){[[reg,'register'],[login,'login'],[reset,'reset']].forEach(([form,name])=>{const visible=which===name;form.hidden=!visible;form.style.setProperty('display',visible?'grid':'none','important');});rTab.classList.toggle('active',which==='register');lTab.classList.toggle('active',which==='login');}
  function enter(){gate.hidden=true;document.body.style.overflow=''}
@@ -955,11 +960,11 @@ try {
  client=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
  client.auth.onAuthStateChange(async(event,session)=>{
   if(event==='PASSWORD_RECOVERY'){recoveryMode=true;show('reset');say('Scegli una nuova password per il tuo account.',true)}
-  else if(session&&event==='SIGNED_IN'&&!recoveryMode){enter()}
+  else if(session&&!recoveryMode&&(event==='SIGNED_IN'||event==='INITIAL_SESSION')){await restoreSession(session)}
  });
  (async()=>{
   const {data,error}=await client.auth.getSession();
-  if(!error&&data.session){enter();return;}
+  if(!error&&data.session){await restoreSession(data.session);return;}
   if(window.location.hash.includes('type=recovery')){recoveryMode=true;show('reset');say('Scegli una nuova password.',true)}
   else document.body.style.overflow='hidden';
  })();
@@ -971,8 +976,8 @@ try {
   if(username.length<3||password.length<6){say('Nome utente: almeno 3 caratteri. Password: almeno 6.');return}
   const {data,error}=await client.auth.signUp({email,password,options:{data:{username},emailRedirectTo:window.location.origin+window.location.pathname}});
   if(error){say(error.message);return}
-  if(data.session){enter();say('Account creato!',true)}
-  else say('Registrazione completata. Controlla la tua email e conferma l’account prima di accedere.',true);
+  if(data.session){await restoreSession(data.session);say('Account creato! I tuoi progressi verranno salvati online.',true)}
+  else say('Account creato. Ora accedi per continuare.',true);
  });
  login.addEventListener('submit',async e=>{
   e.preventDefault();say('');
@@ -980,7 +985,7 @@ try {
   const password=document.getElementById('loginPass').value;
   const {data,error}=await client.auth.signInWithPassword({email,password});
   if(error){say('Accesso non riuscito: controlla email e password.');return}
-  if(data.session)enter();
+  if(data.session)await restoreSession(data.session);
  });
  forgot.addEventListener('click',async()=>{
   const email=document.getElementById('loginEmail').value.trim();
