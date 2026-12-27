@@ -671,7 +671,7 @@ function makeSculptedBody(data){
 function attachSculptedModel(actor){
  // Rimuove completamente il vecchio modello a primitive: ogni personaggio usa la mesh scolpita corrente.
  const sculpt=makeSculptedBody(actor.data);
- while(actor.model.children.length){const child=actor.model.children[0];actor.model.remove(child);child.traverse?.(o=>{if(o.geometry)o.geometry.dispose();if(o.material){const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>m.dispose())}})}
+ actor.model.children.forEach(child=>{child.visible=false;child.traverse(o=>{o.visible=false})});
  actor.model.add(sculpt);
  actor.model.visible=true;
  actor.sculptedModel=sculpt;
