@@ -217,10 +217,10 @@ function launchAttack(attacker,target){
  const glow=new THREE.PointLight(color,2,2.5);orb.add(glow);
  flyingAttacks.push({obj:orb,from,to,progress:0,duration:.5,arc:.55});
 }
-function showDamageNumber(target,amount){let el=document.createElement('div');el.className='damage-number '+(target.data.kind==='hero'?'good':'evil');el.textContent=String(amount);rendererHost.appendChild(el);let point=target.root.position.clone();point.y+=3.65;point.project(camera);el.style.left=((point.x*.5+.5)*rendererHost.clientWidth)+'px';el.style.top=((-point.y*.5+.5)*rendererHost.clientHeight)+'px';setTimeout(()=>el.remove(),1000)}
+function showDamageNumber(target,amount,dealtByPlayer){let el=document.createElement('div');el.className='damage-number '+(dealtByPlayer?'good':'evil');el.textContent=String(amount);rendererHost.appendChild(el);let point=target.root.position.clone();point.y+=3.65;point.project(camera);el.style.left=((point.x*.5+.5)*rendererHost.clientWidth)+'px';el.style.top=((-point.y*.5+.5)*rendererHost.clientHeight)+'px';setTimeout(()=>el.remove(),1000)}
 function damage(attacker,target,amount,kind='attack'){
  let isPlayer=attacker===actors.player;
- let actualDamage=isPlayer?Math.min(eHP,amount):Math.min(pHP,guarding?Math.ceil(amount*.28):amount);if(isPlayer)eHP=Math.max(0,eHP-amount);else pHP=Math.max(0,pHP-(guarding?Math.ceil(amount*.28):amount));showDamageNumber(target,actualDamage);
+ let actualDamage=isPlayer?Math.min(eHP,amount):Math.min(pHP,guarding?Math.ceil(amount*.28):amount);if(isPlayer)eHP=Math.max(0,eHP-amount);else pHP=Math.max(0,pHP-(guarding?Math.ceil(amount*.28):amount));showDamageNumber(target,actualDamage,isPlayer);
  play(attacker,attacker.data.style);attacker.actionKind=kind;
  const ranged=['visor','iron','ultron','kang','red','witch','strange','dormammu','odin','sentry','marvel'];
  const leap=['hulk','thanos','panther','cap','loki','thor','abom','hela'];
