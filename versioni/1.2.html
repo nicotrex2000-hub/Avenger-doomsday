@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#080d18"><title>Avengers: Doomsday — 3D Arena</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080d18;color:#f5f7fb;font:15px system-ui,Arial}header{text-align:center;padding:15px 10px 8px;background:linear-gradient(#1b2a43,#080d18)}h1{margin:0;color:#ffd47a;letter-spacing:2px;font-size:clamp(23px,5vw,36px);text-shadow:0 0 18px #f80}header p{margin:5px;color:#aab8ca}.wrap{max-width:1100px;margin:auto;padding:10px;display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:12px}.panel{background:#111c2d;border:1px solid #334761;border-radius:16px;padding:12px;box-shadow:0 10px 35px #0006}#arena{position:relative;width:100%;height:min(56vw,490px);min-height:290px;display:block;border-radius:12px;overflow:hidden;background:radial-gradient(#253b5a,#101827);isolation:isolate}.outcome-overlay{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .25s ease,visibility .25s ease;background:rgba(0,0,0,.82);backdrop-filter:brightness(.22) saturate(.65)}.outcome-overlay.show{opacity:1;visibility:visible}.outcome-overlay span{font-size:clamp(38px,9vw,82px);font-weight:1000;letter-spacing:clamp(2px,.8vw,8px);font-style:italic;text-align:center;padding:12px 24px;color:#ffe27a;text-shadow:0 4px 0 #572d0b,0 0 18px #ffbd45,0 0 42px #ff8a28;animation:outcomePop .55s cubic-bezier(.2,.9,.2,1.2) both}@keyframes outcomePop{from{transform:scale(.45);opacity:0}to{transform:scale(1);opacity:1}}.outcome-overlay.lost span{color:#ff4058;text-shadow:0 4px 0 #530d1c,0 0 18px #ff294f,0 0 42px #b00029}#arena:after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 42%,#030711a8 100%),linear-gradient(180deg,#07101c55,transparent 28%,transparent 72%,#03071188);z-index:2}.damage-number{position:absolute;z-index:6;pointer-events:none;font-weight:1000;font-size:clamp(22px,4vw,34px);font-style:italic;letter-spacing:1px;text-shadow:0 2px 0 #07101c,0 0 10px currentColor;transform:translate(-50%,-50%);animation:damageFloat .95s ease-out forwards}.damage-number.good{color:#39caff}.damage-number.evil{color:#ff4058}.damage-number.infinite{color:#bd63ff;font-size:clamp(34px,6vw,52px);font-style:normal}@keyframes damageFloat{0%{opacity:0;translate:0 12px;scale:.65}15%{opacity:1;scale:1.15}65%{opacity:1}100%{opacity:0;translate:0 -68px;scale:.9}}.cinema-bar{position:absolute;left:0;right:0;height:12px;background:#03050a;z-index:4;pointer-events:none}.cinema-bar.top{top:0}.cinema-bar.bottom{bottom:0}.version-label{position:absolute;top:17px;right:16px;z-index:5;padding:5px 10px;border:1px solid #d5ad63;border-radius:7px;background:rgba(5,11,21,.78);color:#ffd47a;font-size:11px;font-weight:850;letter-spacing:1.2px;text-transform:uppercase;text-shadow:0 0 9px #ffbd45;box-shadow:0 0 12px #0008;pointer-events:none}.impact-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:3;transition:opacity .08s}.hud{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.name{display:flex;justify-content:space-between;font-weight:700;font-size:14px}.bar{height:12px;background:#29364b;border-radius:20px;overflow:hidden;margin-top:5px}.bar i{display:block;height:100%;width:100%;transition:width .25s;background:linear-gradient(90deg,#e74359,#ffca65)}.bar.enemy i{background:linear-gradient(90deg,#963ce0,#ff5c70)}.controls{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:12px}button,select{font:inherit;color:white;background:#263a56;border:1px solid #607694;border-radius:10px;padding:10px}button{font-weight:750;cursor:pointer;min-height:44px}button:active{transform:scale(.97)}button:disabled{opacity:.35}.attack{background:#9e3046}.special{background:#755021}.defend{background:#245d68}.selects{display:grid;gap:10px}h2{font-size:17px;color:#ffd47a;margin:5px 0 2px}label{font-size:12px;color:#aebdd0}select{width:100%;margin-top:4px;background:#1a2a41}.card{background:#1a2940;padding:10px;border-radius:10px;line-height:1.5;font-size:13px;color:#d4dfef}.card b{color:#fff}.log{height:125px;overflow:auto;background:#080f1c;border-radius:9px;padding:9px;font-size:12px;color:#bdcadd;line-height:1.5}.status{margin:9px 0 0;color:#ffd987;font-size:14px;min-height:21px}.small{font-size:11px;color:#8395ad;line-height:1.4}.tag{display:inline-block;padding:3px 7px;border-radius:20px;background:#273a55;color:#b9d4f5;font-size:11px}@media(max-width:760px){.wrap{grid-template-columns:1fr}.controls{grid-template-columns:repeat(2,1fr)}#arena{height:58vw;min-height:270px}.panel{padding:10px}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script></head><body>
+<header><h1>AVENGERS: DOOMSDAY</h1><p>3D SHOWDOWN · Scegli un eroe e il suo avversario</p></header><div style="max-width:980px;margin:10px auto;padding:9px 13px;border:1px solid #d5ad63;border-radius:9px;background:#111c2df2;color:#ffe0a0;font:700 12px/1.45 Arial;text-align:center">BUILD 1.2 · RICOSTRUZIONE STORICA — basata sulla build 1.7. La versione originale non è presente nella cronologia recuperabile.</div>
+<main class="wrap"><section class="panel">
+<div id="arena"><div class="cinema-bar top"></div><div class="version-label" id="versionLabel">VERSIONE 1.2 · RICOSTRUITA</div><div class="cinema-bar bottom"></div><div class="impact-flash" id="impactFlash"></div><div class="outcome-overlay" id="outcomeOverlay"><span id="outcomeText"></span></div></div>
+<div class="hud"><div><div class="name"><span id="pname">Eroe</span><span id="php">100 / 100</span></div><div class="bar"><i id="pbar"></i></div></div><div><div class="name"><span id="ename">Avversario</span><span id="ehp">100 / 100</span></div><div class="bar enemy"><i id="ebar"></i></div></div></div>
+<div class="status" id="status">Scegli il tuo eroe e il nemico da affrontare.</div>
+<div class="controls"><button class="attack" id="attack">⚔ Attacco</button><button class="special" id="special">✦ Mossa unica</button><button class="defend" id="dodge">↝ Schivata</button><button id="guard">🛡 Difesa</button><button id="reset">↻ Nuovo scontro</button></div>
+<p class="small">Su telefoni: trascina nell'arena per ruotare la visuale. Le mosse hanno effetti e animazioni specifiche per ciascun combattente.</p>
+</section>
+<aside class="panel selects"><h2>🦸 Scegli il tuo eroe</h2><div><label for="hero">EROE</label><select id="hero"></select></div><div class="card" id="heroInfo"></div><h2>☠ Scegli chi sconfiggere</h2><div><label for="enemy">AVVERSARIO</label><select id="enemy"></select></div><div class="card" id="enemyInfo"></div><h2>📜 Scontro</h2><div class="card"><span class="tag">ARENA 3D</span><p id="matchup">Pronto alla battaglia.</p><div class="log" id="log">Il multiverso è in pericolo. Scegli i combattenti!</div></div></aside></main>
+<footer class="small" style="text-align:center;padding:16px">Fan game non ufficiale. Personaggi rappresentati con modelli 3D stilizzati originali, non modelli ufficiali Marvel.</footer>
+<script type="module">
+import * as THREE from 'three';
+const roster=[
+{id:'cyclops',name:'Ciclope',kind:'hero',hp:120,atk:17,power:36,color:0xb93643,accent:0xffe1c7,move:'Raggio ottico',style:'visor',desc:'Colpisce a distanza con un raggio ottico concentrato.'},
+{id:'thor',name:'Thor',kind:'hero',hp:145,atk:20,power:42,color:0x3269ad,accent:0xd9eaff,move:'Tempesta di Mjolnir',style:'thor',desc:'Carica il martello e scatena un fulmine ad area.'},
+{id:'odin',name:'Thor Odinforce',kind:'hero',hp:165,atk:22,power:49,color:0x9b78cf,accent:0xffdf83,move:'Esplosione Odinforce',style:'odin',desc:'Libera un’onda cosmica dorata che travolge il nemico.'},
+{id:'sentry',name:'Bob (Sentry)',kind:'hero',hp:150,atk:21,power:47,color:0xd5a83f,accent:0xfff0a8,move:'Raffica solare',style:'sentry',desc:'Vola e scarica una raffica di energia solare.'},
+{id:'stark',name:'Stark Solution',kind:'hero',hp:300,atk:38,power:92,color:0xb84e36,accent:0x77eaff,move:'Protocollo Anti-Doom: Unibeam Supremo',style:'iron',desc:'Armatura potenziata: scudo energetico, repulsori sovraccarichi e Unibeam Supremo.'},
+{id:'totti',name:'Il Capitano (Totti)',kind:'hero',hp:1000,atk:456,power:500,color:0x9d1835,accent:0xf5d34f,move:'Il Cucchiaio del Capitano',style:'totti',desc:'Leggenda giallorossa: colpo speciale da 500 danni e resistenza da capitano.'},
+{id:'cap',name:'Captain America',kind:'hero',hp:145,atk:19,power:37,color:0x285e9d,accent:0xf2f5ff,move:'Scudo rimbalzante',style:'cap',desc:'Lancia lo scudo, che colpisce e ritorna.'},
+{id:'ironman',name:'Iron Man',kind:'hero',hp:125,atk:21,power:44,color:0xb83c36,accent:0xffd15e,move:'Unibeam',style:'iron',desc:'Concentra tutta l’energia del reattore in un raggio.'},
+{id:'hulk',name:'Hulk',kind:'hero',hp:190,atk:25,power:51,color:0x43894b,accent:0xc9f0b5,move:'Salto e smash gamma',style:'hulk',desc:'Salta e si abbatte sul terreno con forza devastante.'},
+{id:'panther',name:'Black Panther',kind:'hero',hp:130,atk:20,power:39,color:0x4b426f,accent:0xc6b7ff,move:'Artigli al vibranio',style:'panther',desc:'Scatta in avanti con una combo di artigli.'},
+{id:'witch',name:'Scarlet Witch',kind:'hero',hp:118,atk:18,power:50,color:0x9d314f,accent:0xff91b7,move:'Esplosione del caos',style:'witch',desc:'Solleva il nemico e lo travolge con energia cremisi.'},
+{id:'strange',name:'Doctor Strange',kind:'hero',hp:128,atk:18,power:46,color:0x9a4c2b,accent:0xffd37d,move:'Mandala dimensionale',style:'strange',desc:'Apre un portale e intrappola il nemico in un sigillo.'},
+{id:'marvel',name:'Captain Marvel',kind:'hero',hp:148,atk:22,power:45,color:0x2865aa,accent:0xffd65d,move:'Meteorite fotonico',style:'marvel',desc:'Vola come una cometa e impatta con energia fotonica.'},
+{id:'loki',name:'Loki',kind:'villain',hp:130,atk:18,power:38,color:0x28634e,accent:0x9bdfb5,move:'Lame d’illusione',style:'loki',desc:'Crea copie illusorie e colpisce alle spalle.'},
+{id:'abom',name:'Abominio',kind:'villain',hp:155,atk:22,power:42,color:0x6c9670,accent:0xc2e0a7,move:'Carica mostruosa',style:'hulk',desc:'Carica con una spallata devastante.'},
+{id:'ultron',name:'Ultron',kind:'villain',hp:150,atk:20,power:44,color:0x9da9b6,accent:0xff5d55,move:'Raggio di annientamento',style:'ultron',desc:'Spara un raggio dalla corazza robotica.'},
+{id:'hela',name:'Hela',kind:'villain',hp:145,atk:20,power:45,color:0x315e4b,accent:0x9ee2a5,move:'Pioggia di lame',style:'hela',desc:'Evoca lame oscure che piovono dall’alto.'},
+{id:'kang',name:'Kang il Conquistatore',kind:'villain',hp:165,atk:21,power:45,color:0x3c6b9b,accent:0x70e2ff,move:'Frattura temporale',style:'kang',desc:'Rallenta il tempo e colpisce da un’altra epoca.'},
+{id:'thanos',name:'Thanos',kind:'villain',hp:190,atk:24,power:49,color:0x67508f,accent:0xf2c65e,move:'Pugno del Titano',style:'thanos',desc:'Un pugno titanico alimentato dal Guanto.'},
+{id:'redskull',name:'Teschio Rosso',kind:'villain',hp:140,atk:19,power:39,color:0x8e3438,accent:0xe9c9b0,move:'Cannone HYDRA',style:'red',desc:'Spara una raffica energetica HYDRA.'},
+{id:'dormammu',name:'Dormammu',kind:'villain',hp:200,atk:23,power:52,color:0x6330a0,accent:0xff8a42,move:'Fiamma dimensionale',style:'dormammu',desc:'Una colonna di fuoco oscuro attraversa l’arena.'},
+{id:'doom',name:'Doctor Doom',kind:'villain',hp:210,atk:24,power:54,color:0x55745e,accent:0xc7d4c8,move:'Stregoneria e raggi',style:'doom',desc:'Combina magia proibita e tecnologia della sua armatura.'},
+{id:'doomsupreme',name:'Doctor Doom Supremo',kind:'villain',hp:260,atk:27,power:62,color:0x667e68,accent:0xffd77b,move:'Fine del multiverso',style:'doomsupreme',desc:'Il potere assoluto di Doom si abbatte sull’arena.'},
+{id:'spiderman',name:'Spider-Man',kind:'hero',hp:132,atk:20,power:42,color:0xb92f38,accent:0x5ca7ed,move:'Ragnatela a fionda',style:'panther',desc:'Si lancia con le ragnatele e colpisce in acrobazia.'},
+{id:'wolverine',name:'Wolverine',kind:'hero',hp:160,atk:25,power:43,color:0xc39b32,accent:0x34445b,move:'Raffica di adamantio',style:'panther',desc:'Scatta in avanti con una combo di artigli.'},
+{id:'deadpool',name:'Deadpool',kind:'hero',hp:140,atk:22,power:41,color:0xa52f36,accent:0x202633,move:'Assalto doppio',style:'cap',desc:'Una sequenza imprevedibile di colpi ravvicinati.'},
+{id:'antman',name:'Ant-Man',kind:'hero',hp:118,atk:17,power:40,color:0x9b3434,accent:0xd9dce2,move:'Carica quantica',style:'iron',desc:'Si rimpicciolisce e riappare con un colpo a sorpresa.'},
+{id:'wasp',name:'Wasp',kind:'hero',hp:112,atk:18,power:42,color:0x9b7a2d,accent:0xffe58b,move:'Dardi bio-elettrici',style:'marvel',desc:'Vola rapida e spara dardi energetici.'},
+{id:'falcon',name:'Falcon',kind:'hero',hp:130,atk:19,power:39,color:0x9b3434,accent:0x9fc8e8,move:'Attacco dall’alto',style:'marvel',desc:'Si libra in aria e piomba sul bersaglio.'},
+{id:'winter',name:'Soldato d’Inverno',kind:'hero',hp:150,atk:22,power:40,color:0x3c526d,accent:0xc4d1dc,move:'Pugno del braccio metallico',style:'cap',desc:'Avanza e colpisce con il braccio potenziato.'},
+{id:'vision',name:'Visione',kind:'hero',hp:148,atk:20,power:47,color:0x8d3e50,accent:0xf5d36c,move:'Raggio della Gemma',style:'ultron',desc:'Spara un raggio concentrato dalla Gemma della Mente.'},
+{id:'goblin',name:'Goblin',kind:'villain',hp:138,atk:21,power:43,color:0x4c7849,accent:0xffa64a,move:'Bombe zucca',style:'kang',desc:'Lancia bombe esplosive dal suo aliante.'},
+{id:'venom',name:'Venom',kind:'villain',hp:178,atk:25,power:48,color:0x20232b,accent:0xb4d0e6,move:'Assalto dei simbionti',style:'hulk',desc:'Si avventa sul nemico con tentacoli e forza brutale.'},
+{id:'magneto',name:'Magneto',kind:'villain',hp:158,atk:21,power:50,color:0x6a344b,accent:0x9a6fd1,move:'Tempesta magnetica',style:'dormammu',desc:'Solleva detriti metallici e li scaglia contro il bersaglio.'},
+{id:'modok',name:'MODOK',kind:'villain',hp:145,atk:19,power:47,color:0xb88d58,accent:0xff5b4e,move:'Raggio psionico',style:'ultron',desc:'Concentra energia psionica in un raggio devastante.'},
+{id:'ebony',name:'Ebony Maw',kind:'villain',hp:142,atk:18,power:49,color:0x625e68,accent:0xc9a8ff,move:'Telecinesi oscura',style:'witch',desc:'Scaglia oggetti con la forza della mente.'},
+{id:'proxima',name:'Proxima Midnight',kind:'villain',hp:152,atk:23,power:44,color:0x35485a,accent:0x8ec9e8,move:'Lancia stellare',style:'hela',desc:'Scaglia la lancia con precisione cosmica.'},
+{id:'corvus',name:'Corvus Glaive',kind:'villain',hp:155,atk:24,power:45,color:0x44404a,accent:0x9aa7b8,move:'Fendente della Glaive',style:'panther',desc:'Scatta con la sua arma aliena.'},
+{id:'killmonger',name:'Killmonger',kind:'villain',hp:150,atk:23,power:42,color:0x51483e,accent:0xd8a85d,move:'Combo del Wakanda',style:'panther',desc:'Attacca con una rapida sequenza di colpi.'},
+{id:'taskmaster',name:'Taskmaster',kind:'villain',hp:148,atk:22,power:43,color:0x536b83,accent:0xd7e3ed,move:'Contrattacco perfetto',style:'cap',desc:'Replica lo stile del suo avversario.'},
+{id:'knull',name:'Knull',kind:'villain',hp:205,atk:25,power:55,color:0x25212b,accent:0xb5c6e8,move:'Oscurità vivente',style:'dormammu',desc:'Travolge l’arena con una massa di oscurità.'}
+];
+const $=id=>document.getElementById(id);let hero=roster.find(x=>x.id==='thor'),villain=roster.find(x=>x.id==='doom'),pHP=hero.hp,eHP=villain.hp,energy=0,ended=false,guarding=false,busy=false,scene,camera,renderer,clock,actors={},fx=[],arenaGroup,portal,cameraShake=0;
+const rendererHost=$('arena');
+function init3d(){scene=new THREE.Scene();scene.background=new THREE.Color(0x101a2b);scene.fog=new THREE.Fog(0x101a2b,16,34);camera=new THREE.PerspectiveCamera(42,1,.1,100);camera.position.set(-3.8,8.4,12.2);camera.lookAt(-.1,2,0);renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;rendererHost.appendChild(renderer.domElement);renderer.domElement.style.width='100%';renderer.domElement.style.height='100%';renderer.domElement.style.display='block';
+scene.add(new THREE.HemisphereLight(0xb9d8ff,0x263044,1.7));let key=new THREE.DirectionalLight(0xffe2b0,4.2);key.position.set(-5,9,7);key.castShadow=true;scene.add(key);let rim=new THREE.PointLight(0x3d8cff,34,20);rim.position.set(2,5,-5);scene.add(rim);let warm=new THREE.SpotLight(0xffbd78,38,28,Math.PI/5,.45,1.4);warm.position.set(-6,10,5);warm.target.position.set(0,1,0);scene.add(warm,warm.target);
+let floor=new THREE.Mesh(new THREE.CylinderGeometry(8,8,0.3,96),new THREE.MeshStandardMaterial({color:0x26364b,metalness:.45,roughness:.32}));floor.position.y=-.18;floor.receiveShadow=true;scene.add(floor);let ring=new THREE.Mesh(new THREE.TorusGeometry(7.5,.06,8,100),new THREE.MeshBasicMaterial({color:0xe4b65d}));ring.rotation.x=Math.PI/2;ring.position.y=0;scene.add(ring);
+// Portale dimensionale e cielo stellato per una scena più cinematografica
+portal=new THREE.Group();portal.position.set(0,3.05,-5.7);scene.add(portal);
+for(let i=0;i<3;i++){let pr=new THREE.Mesh(new THREE.TorusGeometry(2.25+i*.28,.035+i*.012,10,100),new THREE.MeshBasicMaterial({color:[0x42c8ff,0x9b54ff,0xf5bd68][i],transparent:true,opacity:.62}));portal.add(pr);}
+let portalCore=new THREE.Mesh(new THREE.CircleGeometry(2.18,64),new THREE.MeshBasicMaterial({color:0x14264c,transparent:true,opacity:.55,side:THREE.DoubleSide}));portal.add(portalCore);
+let starsGeo=new THREE.BufferGeometry(),starPos=[];for(let i=0;i<650;i++){starPos.push((Math.random()-.5)*38,Math.random()*18-2,-10-Math.random()*22)}starsGeo.setAttribute('position',new THREE.Float32BufferAttribute(starPos,3));let stars=new THREE.Points(starsGeo,new THREE.PointsMaterial({color:0xc9dcff,size:.045,transparent:true,opacity:.85}));scene.add(stars);
+for(let i=0;i<4;i++){let floorMark=new THREE.Mesh(new THREE.TorusGeometry(2.2+i*.9,.018,6,96),new THREE.MeshBasicMaterial({color:i%2?0x3e9bcb:0xb78a48,transparent:true,opacity:.45}));floorMark.rotation.x=Math.PI/2;floorMark.position.y=.005+i*.002;scene.add(floorMark)}
+for(let i=0;i<16;i++){let pillar=new THREE.Mesh(new THREE.BoxGeometry(.3,2.5,.3),new THREE.MeshStandardMaterial({color:0x40516b,metalness:.7}));let a=i/16*Math.PI*2;pillar.position.set(Math.cos(a)*8,1.1,Math.sin(a)*8);scene.add(pillar)}
+clock=new THREE.Clock();resize();window.addEventListener('resize',resize);renderer.setAnimationLoop(animate)}
+function resize(){if(!renderer)return;let w=rendererHost.clientWidth,h=rendererHost.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+const mat=(c,metal=0,rough=.5,em=0)=>new THREE.MeshStandardMaterial({color:c,metalness:metal,roughness:rough,emissive:c,emissiveIntensity:em});
+function mesh(g,m,parent,pos){let o=new THREE.Mesh(g,m);o.position.set(...pos);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+
+// --- Upgrade visivo: armatura segmentata, dettagli e silhouette più leggibili ---
+function addArmorDetails(model,data,main,accent,metal,skin){
+ const st=data.style, isTech=['iron','ultron','kang','doom','doomsupreme'].includes(st);
+ const isHeavy=['hulk','abom','thanos','sentry'].includes(st);
+ const dark=mat(0x101827,.45,.48), glow=mat(data.accent,.25,.22,.7);
+ // Piastre sovrapposte sul torace e bordi metallici
+ for(let side of [-1,1]){
+  const p=mesh(new THREE.SphereGeometry(isHeavy?.39:.29,18,14),isTech?metal:main,model,[side*.43,2.13,.34]);
+  p.scale.set(1.15,.66,.42);
+  const seam=mesh(new THREE.BoxGeometry(.045,.42,.045),accent,model,[side*.47,2.13,.54]);
+  seam.rotation.z=side*-.12;
+  // Avambracci corazzati e guanti
+  const fore=mesh(new THREE.CylinderGeometry(.19,.23,.34,12),isTech?metal:accent,model,[side*.78,1.72,.02]);
+  fore.rotation.z=side*-.16;
+  const glove=mesh(new THREE.SphereGeometry(.2,14,10),isTech?main:dark,model,[side*.79,1.48,.06]);
+  glove.scale.set(1,.75,1.05);
+  // Schinieri e stivali
+  const shin=mesh(new THREE.BoxGeometry(.34,.48,.22),isTech?metal:main,model,[side*.3,.47,.12]);
+  shin.rotation.z=side*.035;
+  const boot=mesh(new THREE.BoxGeometry(.42,.23,.66),dark,model,[side*.3,.12,.19]);
+  boot.rotation.x=-.04;
+ }
+ // Emblema energetico centrale, con anello luminoso
+ if(isTech||['sentry','marvel','witch','strange','dormammu'].includes(st)){
+  const core=mesh(new THREE.SphereGeometry(.13,20,16),glow,model,[0,2.02,.52]);
+  core.scale.set(1,1,.45);
+  const halo=mesh(new THREE.TorusGeometry(.2,.025,8,32),accent,model,[0,2.02,.5]);
+  halo.scale.set(1,1,.45);
+ }
+ // Dettagli identificativi sui caschi
+ if(st==='iron'){
+  const gold=mat(0xe4b84e,.82,.2), red=mat(0x8e2227,.72,.24);
+  for(let side of [-1,1]){
+   const cheek=mesh(new THREE.BoxGeometry(.12,.25,.17),gold,model,[side*.25,2.76,.29]);
+   cheek.rotation.z=side*.16;
+   mesh(new THREE.BoxGeometry(.14,.035,.04),glow,model,[side*.13,2.91,.37]);
+  }
+  mesh(new THREE.BoxGeometry(.24,.06,.12),red,model,[0,2.68,.34]);
+ }
+ if(st==='loki'){
+  const gold=mat(0xd5b45d,.82,.2);
+  // Piccole placche decorative sul petto e fibbia
+  for(let side of [-1,1]){
+   const plate=mesh(new THREE.BoxGeometry(.12,.38,.09),gold,model,[side*.34,2.0,.46]);
+   plate.rotation.z=side*.25;
+  }
+  mesh(new THREE.BoxGeometry(.22,.19,.08),gold,model,[0,1.29,.43]);
+ }
+ if(st==='thor'||st==='odin'){
+  const silver=mat(0xd5deea,.82,.22);
+  for(let side of [-1,1]){
+   mesh(new THREE.CylinderGeometry(.22,.2,.13,16),silver,model,[side*.78,2.25,0]).rotation.z=Math.PI/2;
+  }
+ }
+ if(st==='thanos'){
+  const gold=mat(0xe1b84f,.82,.2);
+  // Guanto iconico astratto con gemme colorate
+  const gauntlet=mesh(new THREE.BoxGeometry(.25,.36,.23),gold,model,[.84,1.62,.08]);
+  const gems=[0xff3d35,0x39cfff,0x8cff45,0xb65bff,0xffa52f,0xffe45c];
+  gems.forEach((c,i)=>mesh(new THREE.SphereGeometry(.045,10,8),mat(c,.2,.2,.8),model,[.84+(i%2-.5)*.11,1.72-Math.floor(i/2)*.1,.205]));
+ }
+}
+
+function buildFighter(data,x){let root=new THREE.Group();root.position.set(x,0,0);scene.add(root);let model=new THREE.Group();root.add(model);let main=mat(data.color,.38,.35,.08),accent=mat(data.accent,.35,.28,.12),dark=mat(0x182338,.25,.6),skin=mat(data.style==='hulk'||data.style==='abom'?0x7ca66c:0xc9957e,.05,.8),metal=mat(0x8795a7,.8,.25,.08);
+let torso=mesh(new THREE.CapsuleGeometry(.58,.85,6,12),main,model,[0,1.8,0]);torso.scale.set(1.05,1,0.65);
+let chest=mesh(new THREE.BoxGeometry(.72,.58,.12),accent,model,[0,2.0,.38]);chest.rotation.z=.04;
+let head=mesh(new THREE.SphereGeometry(.38,20,16),skin,model,[0,2.85,0]);head.scale.set(.82,1.08,.82);
+let helmet=mesh(new THREE.SphereGeometry(.4,18,12,0,Math.PI*2,0,Math.PI*.56),data.style==='doom'||data.style==='ultron'||data.style==='iron'?metal:main,model,[0,2.98,0]);helmet.scale.set(1,.8,1);
+let visor=mesh(new THREE.BoxGeometry(.48,.1,.06),data.style==='visor'?mat(0xff263a,0,.2,1):accent,model,[0,2.88,.32]);
+if(data.style==='loki'){
+ let hornMat=mat(0xc9a94f,.78,.22,.12);
+ for(let side of [-1,1]){let h=mesh(new THREE.ConeGeometry(.115,.95,12),hornMat,model,[side*.29,3.38,-.015]);h.rotation.z=side*-.42;h.rotation.x=-.12;let hornBase=mesh(new THREE.SphereGeometry(.14,12,10),hornMat,model,[side*.27,3.12,.01]);}
+ let crown=mesh(new THREE.BoxGeometry(.68,.13,.16),hornMat,model,[0,3.13,.02]);
+}
+if(data.style==='thor'||data.style==='odin'){
+ let wingMat=mat(0xd8dce2,.7,.25);
+ for(let side of [-1,1]){let wing=mesh(new THREE.ConeGeometry(.07,.55,8),wingMat,model,[side*.34,3.02,0]);wing.rotation.z=side*Math.PI/2;}
+}
+if(data.style==='iron'){
+ let gold=mat(0xd99c36,.72,.24),redArmor=mat(data.color,.68,.27);
+ let face=mesh(new THREE.BoxGeometry(.39,.34,.12),gold,model,[0,2.83,.34]);face.scale.set(.95,1,.65);
+ let chin=mesh(new THREE.BoxGeometry(.3,.13,.13),redArmor,model,[0,2.66,.34]);
+ for(let side of [-1,1]){let ear=mesh(new THREE.BoxGeometry(.1,.22,.15),gold,model,[side*.39,2.83,0]);let shoulderCap=mesh(new THREE.SphereGeometry(.34,16,12),redArmor,model,[side*.69,2.4,.02]);shoulderCap.scale.set(1.15,.82,1.05);}
+}
+
+let faceMat=skin,eyeMat=mat(data.style==='visor'?0xff263a:0xe9f4ff,0,.18,0.8),black=mat(0x10131a,.1,.7);
+if(data.style==='totti'){let hair=mat(0x593b2b,.05,.85),hairTop=mesh(new THREE.SphereGeometry(.34,18,12),hair,model,[0,3.13,-.035]);hairTop.scale.set(1.02,.52,.9);for(let side of [-1,1]){let lock=mesh(new THREE.SphereGeometry(.13,12,10),hair,model,[side*.27,3.04,-.015]);lock.scale.set(1,.7,.8)}let shirt=mesh(new THREE.BoxGeometry(.48,.16,.035),accent,model,[0,2.1,.46]);let badge=mesh(new THREE.CircleGeometry(.075,16),mat(0xf5d34f),model,[.25,2.15,.49]);badge.rotation.y=0;let number=mesh(new THREE.BoxGeometry(.12,.22,.025),mat(0xf5d34f),model,[0,1.88,.45]);}
+for(let side of [-1,1]){mesh(new THREE.SphereGeometry(.045,10,8),eyeMat,model,[side*.14,2.9,.325]);mesh(new THREE.SphereGeometry(.075,10,8),faceMat,model,[side*.39,2.82,0]);}
+mesh(new THREE.SphereGeometry(.055,10,8),faceMat,model,[0,2.75,.34]).scale.set(.8,1,1.2);
+mesh(new THREE.BoxGeometry(.19,.035,.025),black,model,[0,2.63,.32]);
+let neck=mesh(new THREE.CylinderGeometry(.19,.22,.28,12),skin,model,[0,2.42,0]);
+let belt=mesh(new THREE.CylinderGeometry(.43,.45,.16,16),data.style==='thor'||data.style==='odin'?accent:dark,model,[0,1.28,0]);
+for(let side of [-1,1]){let shoulder=mesh(new THREE.SphereGeometry(.3,16,12),data.style==='hulk'?main:accent,model,[side*.72,2.38,0]);shoulder.scale.set(1.15,.8,1);let pec=mesh(new THREE.SphereGeometry(.34,16,12),main,model,[side*.25,1.98,.32]);pec.scale.set(1.12,.72,.48);let knee=mesh(new THREE.SphereGeometry(.23,12,10),accent,model,[side*.3,.58,.12]);knee.scale.set(1,.75,.45);}
+let abdomen=mesh(new THREE.BoxGeometry(.48,.52,.15),main,model,[0,1.55,.34]);
+for(let y of [1.42,1.59,1.76])for(let side of [-1,1]){let ab=mesh(new THREE.SphereGeometry(.105,10,8),accent,model,[side*.115,y,.43]);ab.scale.set(1,.7,.5);}
+if(['iron','ultron','kang','doom','doomsupreme'].includes(data.style)){let chestCore=mesh(new THREE.SphereGeometry(.2,20,16),accent,model,[0,2.02,.47]);chestCore.scale.set(1,.8,.3);for(let side of [-1,1])mesh(new THREE.BoxGeometry(.18,.48,.12),metal,model,[side*.43,1.98,.35]);}
+if(['thor','odin','cap','hulk','thanos'].includes(data.style)){for(let side of [-1,1]){let plate=mesh(new THREE.SphereGeometry(.31,16,12),accent,model,[side*.45,2.1,.38]);plate.scale.set(1,.6,.35);}}
+
+let armL=new THREE.Group(),armR=new THREE.Group();armL.position.set(-.68,2.25,0);armR.position.set(.68,2.25,0);model.add(armL,armR);
+for(let [arm,sgn] of [[armL,-1],[armR,1]]){mesh(new THREE.CapsuleGeometry(.19,.62,8,14),main,arm,[sgn*.06,-.34,0]);mesh(new THREE.SphereGeometry(.22,16,12),accent,arm,[sgn*.08,-.72,.04]);let bracer=mesh(new THREE.CylinderGeometry(.205,.22,.22,14),accent,arm,[sgn*.08,-.57,.02]);bracer.rotation.z=.08}
+let legL=new THREE.Group(),legR=new THREE.Group();legL.position.set(-.3,1.05,0);legR.position.set(.3,1.05,0);model.add(legL,legR);for(let leg of [legL,legR]){mesh(new THREE.CapsuleGeometry(.22,.62,8,14),dark,leg,[0,-.48,0]);mesh(new THREE.CylinderGeometry(.24,.25,.2,14),accent,leg,[0,-.72,0]);mesh(new THREE.BoxGeometry(.42,.2,.6),accent,leg,[0,-.88,.17])}
+let cape=null;if(['thor','odin','strange','doom','doomsupreme','loki','hela'].includes(data.style)){cape=mesh(new THREE.ConeGeometry(.68,1.7,4),data.style==='odin'?accent:main,model,[0,1.15,-.35]);cape.rotation.x=-.16}
+let weapon=null;if(data.style==='thor'||data.style==='odin'){weapon=new THREE.Group();armR.add(weapon);mesh(new THREE.BoxGeometry(.48,.42,.42),accent,weapon,[.1,-.77,.1]);mesh(new THREE.CylinderGeometry(.07,.07,.85,10),dark,weapon,[.1,-1.34,.1]);}
+if(data.style==='cap'){weapon=mesh(new THREE.CylinderGeometry(.48,.48,.12,32),accent,model,[.9,1.55,.1]);weapon.rotation.x=Math.PI/2;mesh(new THREE.CircleGeometry(.32,32),mat(0xb93643),model,[.9,1.55,.18]).rotation.y=0}
+if(data.style==='iron'||data.style==='ultron'||data.style==='kang'){mesh(new THREE.SphereGeometry(.16,16,12),accent,model,[0,1.95,.49])}
+if(data.style==='hulk'){torso.scale.set(1.35,1.1,.8);head.scale.set(1.05,1.1,.9)}
+if(data.style==='panther'){for(let i=-1;i<=1;i++)mesh(new THREE.ConeGeometry(.05,.35,8),accent,armR,[i*.1,-.65,.12])}
+
+let jetL=null,jetR=null;
+if(data.style==='iron'){
+ let flameMat=new THREE.MeshBasicMaterial({color:0x67eaff,transparent:true,opacity:.85});
+ jetL=mesh(new THREE.ConeGeometry(.12,.58,12),flameMat,model,[-.3,.04,-.02]);jetL.rotation.x=Math.PI;
+ jetR=mesh(new THREE.ConeGeometry(.12,.58,12),flameMat,model,[.3,.04,-.02]);jetR.rotation.x=Math.PI;
+ jetL.visible=jetR.visible=false;
+}
+addArmorDetails(model,data,main,accent,metal,skin);
+let aura=new THREE.Mesh(new THREE.TorusGeometry(.78,.035,8,48),new THREE.MeshBasicMaterial({color:data.accent,transparent:true,opacity:.35}));aura.rotation.x=Math.PI/2;aura.position.y=.12;root.add(aura);
+return {data,root,model,armL,armR,legL,legR,head,torso,cape,weapon,aura,jetL,jetR,baseX:x,phase:0,attack:0,move:'idle',hurt:0,shield:0};}
+function clearActors(){for(let a of Object.values(actors))scene.remove(a.root);actors={};fx.forEach(f=>scene.remove(f.obj));fx=[]}
+function setMatch(){if(!scene)return;clearActors();actors.player=buildFighter(hero,-3.1);actors.enemy=buildFighter(villain,3.1);actors.enemy.root.rotation.y=-Math.PI/2;actors.player.root.rotation.y=Math.PI/2;actors.player.root.scale.setScalar(1.05);actors.enemy.root.scale.setScalar(1.05);pHP=hero.hp;eHP=villain.hp;energy=0;ended=false;busy=false;guarding=false;$('outcomeOverlay').classList.remove('show','lost');$('outcomeText').textContent='';$('status').textContent=hero.name+' contro '+villain.name+'!';$('matchup').textContent=hero.name+' vs '+villain.name+' — sconfiggi il tuo avversario!';$('log').textContent='Il combattimento comincia!';updateHud()}
+function updateHud(){$('pname').textContent=hero.name;$('ename').textContent=villain.name;$('php').textContent=Math.max(0,pHP)+' / '+hero.hp;$('ehp').textContent=Math.max(0,eHP)+' / '+villain.hp;$('pbar').style.width=Math.max(0,pHP/hero.hp*100)+'%';$('ebar').style.width=Math.max(0,eHP/villain.hp*100)+'%';$('heroInfo').innerHTML='<b>'+hero.name+'</b><br>'+hero.desc+'<br><b>Mossa unica:</b> '+hero.move+'<br>❤️ '+hero.hp+' · ⚔ '+hero.atk;$('enemyInfo').innerHTML='<b>'+villain.name+'</b><br>'+villain.desc+'<br><b>Mossa unica:</b> '+villain.move+'<br>❤️ '+villain.hp+' · ⚔ '+villain.atk;$('attack').disabled=$('special').disabled=$('dodge').disabled=$('guard').disabled=ended||busy;$('special').textContent='✦ '+hero.move}
+function log(t){$('log').innerHTML+=' <br>› '+t;$('log').scrollTop=$('log').scrollHeight}
+function effect(color,kind='orb',x=0,y=2.2,z=0){let group=new THREE.Group();group.position.set(x,y,z);scene.add(group);let m=new THREE.MeshBasicMaterial({color,transparent:true,opacity:.9});if(kind==='ring'){let o=new THREE.Mesh(new THREE.TorusGeometry(.5,.07,8,32),m);group.add(o);o.rotation.x=Math.PI/2}else{let o=new THREE.Mesh(new THREE.SphereGeometry(.18,12,10),m);group.add(o)}fx.push({obj:group,life:1,kind})}
+function play(a,move){a.move=move;a.attack=1.05;a.phase=0}
+function uniqueFX(a,target){let x=(a===actors.player?0:0),z=(a===actors.player?.2:.2),c=a.data.accent;let style=a.data.style;
+if(['visor','iron','ultron','kang','red'].includes(style)){effect(c,'orb',a.root.position.x+(a===actors.player?1.1:-1.1),2.1,z)}
+else if(['thor','odin','hela'].includes(style)){for(let i=0;i<4;i++)effect(c,'ring',a.root.position.x+(Math.random()-.5)*2,1.5+i*.45,z)}
+else if(['hulk','abom','thanos'].includes(style)){effect(c,'ring',0,.3,0)}
+else if(['witch','dormammu','doomsupreme'].includes(style)){for(let i=0;i<7;i++)effect(c,'orb',(Math.random()-.5)*5,1+Math.random()*2,Math.random()*1.5)}
+else if(['strange','loki','doom','hela'].includes(style)){effect(c,'ring',a.root.position.x,2.1,0)}
+else{for(let i=0;i<5;i++)effect(c,'orb',a.root.position.x+(Math.random()-.5)*2,1+Math.random()*2,.2)}}
+let flyingAttacks=[];
+function launchAttack(attacker,target){
+ const from=new THREE.Vector3(attacker.root.position.x,1.85,.25),to=new THREE.Vector3(target.root.position.x,1.85,.25);
+ const color=attacker.data.accent||0xffffff;
+ const orb=new THREE.Mesh(new THREE.SphereGeometry(.18,16,12),new THREE.MeshBasicMaterial({color,transparent:true}));
+ const halo=new THREE.Mesh(new THREE.TorusGeometry(.25,.035,8,24),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.9}));
+ orb.add(halo);halo.rotation.x=Math.PI/2;orb.position.copy(from);scene.add(orb);
+ const glow=new THREE.PointLight(color,2,2.5);orb.add(glow);
+ flyingAttacks.push({obj:orb,from,to,progress:0,duration:.5,arc:.55});
+}
+function showDamageNumber(target,amount,dealtByPlayer,isInfinite=false){let el=document.createElement('div');el.className='damage-number '+(isInfinite?'infinite':dealtByPlayer?'good':'evil');el.textContent=isInfinite?'∞':String(amount);rendererHost.appendChild(el);let point=target.root.position.clone();point.y+=3.65;point.project(camera);el.style.left=((point.x*.5+.5)*rendererHost.clientWidth)+'px';el.style.top=((-point.y*.5+.5)*rendererHost.clientHeight)+'px';setTimeout(()=>el.remove(),1000)}
+function damage(attacker,target,amount,kind='attack'){
+ let isPlayer=attacker===actors.player;
+ let actualDamage=isPlayer?Math.min(eHP,amount):Math.min(pHP,guarding?Math.ceil(amount*.28):amount);if(isPlayer)eHP=Math.max(0,eHP-amount);else pHP=Math.max(0,pHP-(guarding?Math.ceil(amount*.28):amount));showDamageNumber(target,actualDamage,isPlayer,isPlayer&&attacker.data.id==='totti');
+ play(attacker,attacker.data.style);attacker.actionKind=kind;
+ const ranged=['visor','iron','ultron','kang','red','witch','strange','dormammu','odin','sentry','marvel'];
+ const leap=['hulk','thanos','panther','cap','loki','thor','abom','hela'];
+ if(kind==='special'||ranged.includes(attacker.data.style)){
+  if(!(kind==='special'&&leap.includes(attacker.data.style)))launchAttack(attacker,target);
+ }
+ uniqueFX(attacker,target);effect(attacker.data.accent,'ring',target.root.position.x,1.05,.15);
+ target.hurt=.5;cameraShake=Math.min(.65,cameraShake+.32);
+ let flash=$('impactFlash');if(flash){flash.style.opacity='.32';setTimeout(()=>flash.style.opacity='0',75)}
+ updateHud()
+}
+function finishCheck(){if(eHP<=0||pHP<=0){ended=true;busy=false;let won=eHP<=0;$('status').textContent=won?'VITTORIA':'ANNIENTATO';$('outcomeText').textContent=won?'VITTORIA':'ANNIENTATO';$('outcomeOverlay').classList.toggle('lost',!won);$('outcomeOverlay').classList.add('show');log(eHP<=0?'VITTORIA: '+villain.name+' sconfitto!':'Sei stato sconfitto da '+villain.name+'.');updateHud();return true}return false}
+function enemyAI(){if(ended)return;setTimeout(()=>{if(ended)return;let special=Math.random()<.28;let move=special?villain.move:'Attacco '+villain.name;let dmg=(special?villain.power:villain.atk)+Math.floor(Math.random()*7);log(villain.name+' usa '+move+'!');damage(actors.enemy,actors.player,dmg,special?'special':'attack');guarding=false;if(finishCheck()){busy=false;updateHud();return}busy=false;updateHud()},650)}
+function playerMove(type){if(ended||busy)return;busy=true;let move=type==='special'?hero.move:type==='dodge'?'Schivata '+hero.name:type==='guard'?'Guardia '+hero.name:'Colpo '+hero.name; if(type==='dodge'){play(actors.player,'dodge');actors.player.root.position.x-=.8;setTimeout(()=>{if(actors.player)actors.player.root.position.x=-3.1},420);log(hero.name+' schiva il prossimo attacco.');guarding=true;setTimeout(()=>{busy=false;enemyAI();updateHud()},300);return}
+if(type==='guard'){play(actors.player,'guard');guarding=true;log(hero.name+' si mette in guardia.');setTimeout(()=>{busy=false;enemyAI();updateHud()},300);return}
+let dmg=type==='special'?hero.power+Math.floor(Math.random()*9):hero.atk+Math.floor(Math.random()*7);if(hero.id==='totti')dmg=Infinity;if(hero.id==='stark'&&(villain.id==='doom'||villain.id==='doomsupreme'))dmg=Math.round(dmg*(type==='special'?1.65:1.3));if(type==='special'){energy=0;log(hero.name+' esegue '+hero.move+'!')}else log(hero.name+' colpisce con un attacco base!');damage(actors.player,actors.enemy,dmg,type);if(finishCheck())return;setTimeout(()=>{busy=false;enemyAI();updateHud()},250)}
+$('attack').onclick=()=>playerMove('attack');$('special').onclick=()=>playerMove('special');$('dodge').onclick=()=>playerMove('dodge');$('guard').onclick=()=>playerMove('guard');$('reset').onclick=setMatch;
+function fillMenus(){for(let d of [hero,villain]){}$('hero').innerHTML='';$('enemy').innerHTML='';roster.filter(x=>x.kind==='hero').forEach((x)=>{let o=document.createElement('option');o.value=x.id;o.textContent=x.name;$('hero').append(o)});roster.filter(x=>x.kind==='villain').forEach(x=>{let o=document.createElement('option');o.value=x.id;o.textContent=x.name;$('enemy').append(o)});$('hero').value=hero.id;$('enemy').value=villain.id}
+$('hero').onchange=()=>{hero=roster.find(x=>x.id===$('hero').value);setMatch()};$('enemy').onchange=()=>{villain=roster.find(x=>x.id===$('enemy').value);setMatch()};
+let pointer=null;rendererHost.addEventListener('pointerdown',e=>pointer=e.clientX);rendererHost.addEventListener('pointerup',e=>{if(pointer!==null){camera.position.x+=(pointer-e.clientX)*.012;camera.position.x=THREE.MathUtils.clamp(camera.position.x,-3,3);camera.lookAt(0,2.1,0);pointer=null}});
+function animate(){
+ let dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
+ let cinematic=Object.values(actors).some(a=>a.attack>0);
+ if(camera){
+  camera.position.z=THREE.MathUtils.damp(camera.position.z,cinematic?11.5:12.2,cinematic?3.5:1.8,dt);
+  camera.position.y=THREE.MathUtils.damp(camera.position.y,cinematic?7.8:8.4,2,dt);
+  camera.position.x=THREE.MathUtils.damp(camera.position.x,-3.8,3,dt)+Math.sin(t*82)*cameraShake;
+  camera.lookAt(-.1,2,0);cameraShake*=Math.exp(-dt*5);
+ }
+ for(let a of Object.values(actors)){
+  const st=a.data.style,player=a===actors.player,side=player?1:-1;
+  a.phase+=dt*(1.15+(player?0:.17));
+  const phase=a.phase+(player?0:1.7);
+  const active=a.attack>0;
+  if(!active&&(a.move==='dodge'||a.move==='guard'))a.move='idle';
+  a.attack=Math.max(0,a.attack-dt);
+  const p=active?1-a.attack/1.05:0;
+  // Idle: postura viva, respirazione e piccoli trasferimenti di peso non sincronizzati.
+  const breathe=Math.sin(t*1.65+(player?0:1.2));
+  const weight=Math.sin(phase*1.13);
+  const step=Math.sin(phase*2.05);
+  let armRX=.10+Math.sin(phase*1.72+.4)*.075;
+  let armLX=-.08+Math.sin(phase*1.51+2.1)*.065;
+  let armRZ=-.10+Math.sin(phase*1.3)*.035;
+  let armLZ=.10+Math.sin(phase*1.4+1.5)*.035;
+  let legLX=Math.sin(phase*1.8)*.035;
+  let legRX=Math.sin(phase*1.8+2.0)*.035;
+  let torsoX=0,torsoY=Math.sin(phase*.8)*.025,torsoZ=weight*.018;
+  let rootBob=Math.max(0,Math.sin(phase*2.05))*.018;
+  let lunge=0,hop=0;
+  if(active&&a.actionKind==='special'&&['hulk','thanos','panther','cap','loki','thor','abom','hela'].includes(st)){hop=.58*Math.sin(Math.PI*p);lunge=.62*Math.sin(Math.PI*p)*side;}
+  // Guardia: gomiti raccolti, busto protetto, gambe in appoggio.
+  if(a.move==='guard'){
+   armRX=-.55;armLX=-.48;armRZ=-.42;armLZ=.42;torsoZ=-side*.045;
+  }
+  // Schivata: abbassamento e spostamento del peso, senza rotazione da marionetta.
+  if(a.move==='dodge'){
+   const d=Math.min(1,(t-(a.dodgeStart||t))/.28);
+   rootBob-=.18*Math.sin(Math.PI*Math.max(0,Math.min(1,d)));
+   torsoZ=-side*.22;legLX=-.38;legRX=.22;armRX=-.75;armLX=-.35;
+  }
+  if(active){
+   const wind=Math.max(0,Math.min(1,p/.28));
+   const strike=Math.max(0,Math.min(1,(p-.28)/.25));
+   const recover=Math.max(0,Math.min(1,(p-.53)/.47));
+   const hit= Math.sin(strike*Math.PI*.5);
+   const recoil=Math.sin(recover*Math.PI*.5);
+   let powerArm=1.0,styleTilt=0;
+   if(['hulk','thanos','abom'].includes(st)){powerArm=1.28;styleTilt=.12}
+   if(['thor','odin','hela'].includes(st)){powerArm=1.35;styleTilt=-.08}
+   if(['witch','dormammu','strange','doom','doomsupreme'].includes(st)){powerArm=.75;styleTilt=-.06}
+   if(['iron','visor','ultron','kang','red'].includes(st)){powerArm=.9;styleTilt=-.04}
+   if(a.move==='dodge'){
+    rootBob=-.22*Math.sin(Math.PI*p);torsoZ=-side*.28*Math.sin(Math.PI*p);
+    legLX=-.55*Math.sin(Math.PI*p);legRX=.3*Math.sin(Math.PI*p);lunge=-.48*Math.sin(Math.PI*p)*side;
+    armRX=-.8*Math.sin(Math.PI*p);armLX=-.45*Math.sin(Math.PI*p);
+   }else if(a.move==='guard'){
+    armRX=-.65;armLX=-.62;armRZ=-.48;armLZ=.48;torsoZ=-side*.06;
+   }else{
+    // Caricamento, colpo e recupero: il busto guida, il braccio segue.
+    armRX=.18-1.75*powerArm*hit+.42*recoil;
+    armLX=-.12+.48*hit-.2*recoil;
+    armRZ=-.12-.18*hit;armLZ=.12+.12*hit;
+    torsoY=side*(.10*wind-.24*hit+.08*recoil);
+    torsoZ=styleTilt*hit;
+    torsoX=-.08*wind+.12*hit-.04*recoil;
+    legLX=-.12*wind-.16*hit+.08*recoil;
+    legRX=.10*wind+.24*hit-.08*recoil;
+    lunge=.28*Math.sin(Math.PI*p)*side;
+    if(st==='iron'){
+     armRX=.15-.5*hit;armLX=-.12-.3*hit;hop=.42*Math.sin(Math.PI*p);
+     a.armR.rotation.z=-.5*hit;
+    }
+    if(['hulk','thanos','abom'].includes(st)){hop=.12*Math.sin(Math.PI*p);rootBob+=.04*hit}
+    if(['witch','dormammu','strange','doom','doomsupreme'].includes(st)){
+     armRX=-.55-.35*hit;armLX=-.5-.28*hit;armRZ=-.35;armLZ=.35;
+    }
+   }
+  }
+  a.model.position.y=rootBob+hop+breathe*.018;
+  a.model.rotation.x=torsoX;
+  a.model.rotation.y=torsoY;
+  a.model.rotation.z=torsoZ;
+  a.armR.rotation.x=armRX;
+  if(!(active&&st==='iron'))a.armR.rotation.z=THREE.MathUtils.damp(a.armR.rotation.z,armRZ,10,dt);
+  a.armL.rotation.x=armLX;a.armL.rotation.z=armLZ;
+  a.legL.rotation.x=legLX;a.legR.rotation.x=legRX;
+  a.root.position.x=THREE.MathUtils.damp(a.root.position.x,a.baseX+lunge,active?8:4,dt);
+  a.root.rotation.z=THREE.MathUtils.damp(a.root.rotation.z,a.hurt>0?side*.12:0,7,dt);
+  if(a.hurt>0){
+   a.hurt-=dt;
+   a.model.rotation.x-=.13;
+   a.model.rotation.z+=side*.08;
+  }
+  if(a.jetL){
+   a.jetL.visible=active&&st==='iron';
+   a.jetR.visible=active&&st==='iron';
+   const flame=.75+Math.sin(t*31)*.18+Math.random()*.12;
+   a.jetL.scale.y=a.jetR.scale.y=flame;
+  }
+  if(a.cape){a.cape.rotation.x=-.16+Math.sin(phase*1.3)*.035+(active?-.12*Math.sin(Math.PI*p):0);a.cape.rotation.z=Math.sin(phase*1.1)*.025}
+  a.aura.rotation.z+=dt*.7;a.aura.material.opacity=.25+Math.sin(t*3+(player?0:1))* .12;
+ }
+ for(let i=fx.length-1;i>=0;i--){
+  let f=fx[i];f.life-=dt;f.obj.scale.setScalar(1+(1-f.life)*3);
+  f.obj.children.forEach(o=>{o.material.opacity=Math.max(0,f.life)});
+  if(f.life<=0){scene.remove(f.obj);fx.splice(i,1)}
+ }
+ for(let i=flyingAttacks.length-1;i>=0;i--){
+  const shot=flyingAttacks[i];shot.progress=Math.min(1,shot.progress+dt/shot.duration);
+  const u=shot.progress;shot.obj.position.lerpVectors(shot.from,shot.to,u);
+  shot.obj.position.y+=Math.sin(u*Math.PI)*shot.arc;
+  shot.obj.rotation.x+=dt*8;shot.obj.rotation.y+=dt*11;
+  shot.obj.scale.setScalar(1+.25*Math.sin(u*Math.PI));
+  if(u>=1){effect(shot.obj.material.color.getHex(),'ring',shot.to.x,1.7,.25);scene.remove(shot.obj);flyingAttacks.splice(i,1)}
+ }
+ portal.rotation.z=Math.sin(t*.25)*.035;
+ portal.children.forEach((o,i)=>{if(i<3)o.rotation.z=(i%2?1:-1)*t*(.08+i*.035)});
+ if(renderer)renderer.render(scene,camera);
+}
+// Avvio dell'interfaccia e dell'arena: senza queste chiamate la pagina resta vuota.
+fillMenus();
+try {
+ init3d();
+ setMatch();
+} catch (error) {
+ console.error('Errore avvio arena 3D:', error);
+ $('status').textContent='Arena 3D non disponibile su questo dispositivo. Puoi comunque scegliere i combattenti.';
+}
+</script><div style="position:fixed;left:10px;bottom:10px;z-index:99999;background:#111c2d;border:1px solid #d5ad63;border-radius:8px;padding:8px 12px;color:#ffd47a;font:700 11px Arial">RICOSTRUZIONE 1.2 · <a href="https://nicotrex2000-hub.github.io/Avenger-doomsday/?v=58" style="color:inherit">TORNA ALLA 5.0</a></div></body></html>
