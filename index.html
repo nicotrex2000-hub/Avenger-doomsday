@@ -19,7 +19,7 @@
 .auth-submit{margin-top:5px;padding:13px;border:1px solid #f1ce83;border-radius:9px;background:linear-gradient(180deg,#e7c77f,#a87937);color:#171108;font-weight:900;font-size:15px}
 #authMessage{min-height:20px;margin:12px 0 0;color:#ff9b91;font-size:13px}
 .auth-foot{margin:12px 0 0;color:#8798ae;font-size:11px;line-height:1.45}
-</style>
+.auth-forgot{padding:9px;border:0;background:transparent;color:#e7c77f;text-decoration:underline;font-size:13px}</style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script></head><body>
 <div id="authGate">
  <div class="auth-card">
@@ -38,6 +38,13 @@
    <label for="loginUser">NOME UTENTE</label><input id="loginUser" autocomplete="username" required placeholder="Il tuo nome utente">
    <label for="loginPass">PASSWORD</label><input id="loginPass" type="password" autocomplete="current-password" required placeholder="La tua password">
    <button class="auth-submit" type="submit">ACCEDI AL GIOCO</button>
+   <button type="button" id="forgotPassword" class="auth-forgot">Password dimenticata?</button>
+  </form>
+  <form id="resetForm" class="auth-form" hidden>
+   <label for="resetUser">NOME UTENTE</label><input id="resetUser" autocomplete="username" required placeholder="Es. nicolas">
+   <label for="resetPass">NUOVA PASSWORD</label><input id="resetPass" type="password" minlength="6" required placeholder="Almeno 6 caratteri">
+   <button class="auth-submit" type="submit">SALVA NUOVA PASSWORD</button>
+   <button type="button" id="cancelReset" class="auth-forgot">Torna ad Accedi</button>
   </form>
   <p id="authMessage" role="status" aria-live="polite"></p>
   <p class="auth-foot">Account salvato su questo dispositivo e browser. Non usare una password che utilizzi altrove.</p>
