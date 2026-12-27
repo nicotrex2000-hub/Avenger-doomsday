@@ -6,7 +6,7 @@
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script></head><body>
 <header><h1>AVENGERS: DOOMSDAY</h1><p>3D SHOWDOWN · Scegli un eroe e il suo avversario</p></header>
 <main class="wrap"><section class="panel">
-<div class="version-label" id="versionLabel">VERSIONE 1.9</div><div id="arena"><div class="cinema-bar top"></div><div class="cinema-bar bottom"></div><div class="impact-flash" id="impactFlash"></div><div class="outcome-overlay" id="outcomeOverlay"><span id="outcomeText"></span><button class="replay-button" id="replayButton">↻ RIGIOCA</button></div></div>
+<div class="version-label" id="versionLabel">VERSIONE 1.10</div><div id="arena"><div class="cinema-bar top"></div><div class="cinema-bar bottom"></div><div class="impact-flash" id="impactFlash"></div><div class="outcome-overlay" id="outcomeOverlay"><span id="outcomeText"></span><button class="replay-button" id="replayButton">↻ RIGIOCA</button></div></div>
 <div class="hud"><div><div class="name"><span id="pname">Eroe</span><span id="php">100 / 100</span></div><div class="bar"><i id="pbar"></i></div></div><div><div class="name"><span id="ename">Avversario</span><span id="ehp">100 / 100</span></div><div class="bar enemy"><i id="ebar"></i></div></div></div>
 <div class="status" id="status">Scegli il tuo eroe e il nemico da affrontare.</div>
 <div class="controls"><button class="attack" id="attack">⚔ Attacco</button><button class="special" id="special">✦ Mossa unica</button><button class="defend" id="dodge">↝ Schivata</button><button id="guard">🛡 Difesa</button><button id="reset">↻ Nuovo scontro</button></div>
@@ -59,7 +59,7 @@ const roster=[
 {id:'taskmaster',name:'Taskmaster',kind:'villain',hp:148,atk:22,power:43,color:0x536b83,accent:0xd7e3ed,move:'Contrattacco perfetto',style:'cap',desc:'Replica lo stile del suo avversario.'},
 {id:'knull',name:'Knull',kind:'villain',hp:205,atk:25,power:55,color:0x25212b,accent:0xb5c6e8,move:'Oscurità vivente',style:'dormammu',desc:'Travolge l’arena con una massa di oscurità.'}
 ];
-const $=id=>document.getElementById(id);let hero=roster.find(x=>x.id==='thor'),villain=roster.find(x=>x.id==='doom'),pHP=hero.hp,eHP=villain.hp,energy=0,ended=false,guarding=false,busy=false,scene,camera,renderer,clock,actors={},fx=[],arenaGroup,portal,cameraShake=0,cameraOrbit={yaw:Math.atan2(-3.8,12.2),pitch:Math.atan2(8.4-2,Math.hypot(3.8,12.2)),radius:Math.hypot(3.8,12.2,6.4)},cameraTarget=new THREE.Vector3(-.1,2,0);
+const $=id=>document.getElementById(id);let hero=roster.find(x=>x.id==='thor'),villain=roster.find(x=>x.id==='doom'),pHP=hero.hp,eHP=villain.hp,energy=0,ended=false,guarding=false,busy=false,scene,camera,renderer,clock,actors={},fx=[],arenaGroup,portal,cameraShake=0,cameraOrbit={yaw:Math.atan2(-3.8,12.2),pitch:Math.atan2(8.4-2,Math.hypot(3.8,12.2)),radius:Math.hypot(3.8,12.2,6.4)},cameraTarget={x:-.1,y:2,z:0};
 const rendererHost=$('arena');
 function init3d(){scene=new THREE.Scene();scene.background=new THREE.Color(0x101a2b);scene.fog=new THREE.Fog(0x101a2b,16,34);camera=new THREE.PerspectiveCamera(42,1,.1,100);camera.position.set(-3.8,8.4,12.2);camera.lookAt(-.1,2,0);renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;rendererHost.appendChild(renderer.domElement);renderer.domElement.style.width='100%';renderer.domElement.style.height='100%';renderer.domElement.style.display='block';renderer.domElement.style.touchAction='none';
 scene.add(new THREE.HemisphereLight(0xb9d8ff,0x263044,1.7));let key=new THREE.DirectionalLight(0xffe2b0,4.2);key.position.set(-5,9,7);key.castShadow=true;scene.add(key);let rim=new THREE.PointLight(0x3d8cff,34,20);rim.position.set(2,5,-5);scene.add(rim);let warm=new THREE.SpotLight(0xffbd78,38,28,Math.PI/5,.45,1.4);warm.position.set(-6,10,5);warm.target.position.set(0,1,0);scene.add(warm,warm.target);
@@ -250,7 +250,7 @@ function animate(){
   camera.position.x=THREE.MathUtils.damp(camera.position.x,desiredX,3,dt)+Math.sin(t*82)*cameraShake;
   camera.position.y=THREE.MathUtils.damp(camera.position.y,desiredY,2,dt);
   camera.position.z=THREE.MathUtils.damp(camera.position.z,desiredZ,cinematic?3.5:1.8,dt);
-  camera.lookAt(cameraTarget);cameraShake*=Math.exp(-dt*5);
+  camera.lookAt(cameraTarget.x,cameraTarget.y,cameraTarget.z);cameraShake*=Math.exp(-dt*5);
  }
  for(let a of Object.values(actors)){
   const st=a.data.style,player=a===actors.player,side=player?1:-1;
