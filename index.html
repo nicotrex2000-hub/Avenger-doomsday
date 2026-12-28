@@ -192,7 +192,8 @@ function setCampaignModeUI(active){
 function campaignLoadFight(){
  const stage=campaignStages[campaignRound-1];
  if(!stage){campaignActive=false;campaignRound=0;$('campaignProgress').hidden=true;setCampaignModeUI(false);$('status').textContent='CAMPAGNA COMPLETATA!';$('replayButton').textContent='↻ RIGIOCA';setMatch();window.persistGameSave?.();return}
- hero=campaignHeroForStage(stage);\n villain=stage[1]==='galactus'?galactus:roster.find(x=>x.id===stage[1]);
+ hero=campaignHeroForStage(stage);
+ villain=stage[1]==='galactus'?galactus:roster.find(x=>x.id===stage[1]);
  if(!villain)throw new Error('Avversario campagna non trovato: '+stage[1]);
  if($('enemy').querySelector('option[value="'+villain.id+'"]'))$('enemy').value=villain.id;
  if(stage[3]){$('arenaSelect').value=stage[3];applyArenaTheme(stage[3]);}
