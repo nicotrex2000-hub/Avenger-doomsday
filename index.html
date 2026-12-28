@@ -67,12 +67,20 @@
  const fighters=[{"id":"cyclops","name":"Ciclope","kind":"hero"},{"id":"thor","name":"Thor","kind":"hero"},{"id":"odin","name":"Thor Odinforce","kind":"hero"},{"id":"sentry","name":"Bob (Sentry)","kind":"hero"},{"id":"stark","name":"Stark Solution","kind":"hero"},{"id":"totti","name":"Il Capitano (Totti)","kind":"hero"},{"id":"cap","name":"Captain America","kind":"hero"},{"id":"ironman","name":"Iron Man","kind":"hero"},{"id":"hulk","name":"Hulk","kind":"hero"},{"id":"panther","name":"Black Panther","kind":"hero"},{"id":"witch","name":"Scarlet Witch","kind":"hero"},{"id":"strange","name":"Doctor Strange","kind":"hero"},{"id":"marvel","name":"Captain Marvel","kind":"hero"},{"id":"loki","name":"Loki","kind":"villain"},{"id":"abom","name":"Abominio","kind":"villain"},{"id":"ultron","name":"Ultron","kind":"villain"},{"id":"hela","name":"Hela","kind":"villain"},{"id":"kang","name":"Kang il Conquistatore","kind":"villain"},{"id":"thanos","name":"Thanos","kind":"villain"},{"id":"redskull","name":"Teschio Rosso","kind":"villain"},{"id":"dormammu","name":"Dormammu","kind":"villain"},{"id":"doom","name":"Doctor Doom","kind":"villain"},{"id":"doomsupreme","name":"Doctor Doom Supremo","kind":"villain"},{"id":"spiderman","name":"Spider-Man","kind":"hero"},{"id":"wolverine","name":"Wolverine","kind":"hero"},{"id":"deadpool","name":"Deadpool","kind":"hero"},{"id":"antman","name":"Ant-Man","kind":"hero"},{"id":"wasp","name":"Wasp","kind":"hero"},{"id":"falcon","name":"Falcon","kind":"hero"},{"id":"winter","name":"Soldato d’Inverno","kind":"hero"},{"id":"vision","name":"Visione","kind":"hero"},{"id":"goblin","name":"Goblin","kind":"villain"},{"id":"venom","name":"Venom","kind":"villain"},{"id":"magneto","name":"Magneto","kind":"villain"},{"id":"modok","name":"MODOK","kind":"villain"},{"id":"ebony","name":"Ebony Maw","kind":"villain"},{"id":"proxima","name":"Proxima Midnight","kind":"villain"},{"id":"corvus","name":"Corvus Glaive","kind":"villain"},{"id":"killmonger","name":"Killmonger","kind":"villain"},{"id":"taskmaster","name":"Taskmaster","kind":"villain"},{"id":"knull","name":"Knull","kind":"villain"}];
  function fill(){
   const h=document.getElementById('hero'),e=document.getElementById('enemy');
-  if(!h||!e||h.options.length||e.options.length)return;
-  fighters.filter(x=>x.kind==='hero').forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.name;h.appendChild(o)});
-  fighters.filter(x=>x.kind==='villain').forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.name;e.appendChild(o)});
-  h.value='thor';e.value='doom';
+  if(!h||!e)return;
+  if(!h.options.length){
+   fighters.filter(x=>x.kind==='hero').forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.name;h.appendChild(o)});
+  }
+  if(!e.options.length){
+   fighters.filter(x=>x.kind==='villain').forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.name;e.appendChild(o)});
+  }
+  if(!h.value)h.value='thor';
+  if(!e.value)e.value='doom';
  }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(fill,3500));else setTimeout(fill,3500);
+ // I menu sono presenti nel DOM: popolarli subito, senza aspettare il CDN del motore 3D.
+ fill();
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fill);
+ setTimeout(fill,800);
 })();
 </script>
 <script type="module">
