@@ -978,8 +978,9 @@ function onlineStartBotBattle(room){if(!onlineMatch||onlineMatch.started)return;
 async function onlineChallengeFriend(friendId){await onlineCreateRoom('friend',friendId)}
 async function onlineCheckBanStatus(){
  if(!onlineClient||!onlineUser)return;
- const {data,status,error}=await onlineClient.rpc('game_access_status',{p_room_id:onlineMatch?.room?.id||null});
+ const {data,error}=await onlineClient.rpc('game_access_status',{p_room_id:onlineMatch?.room?.id||null});
  if(error)return;
+ const status=data;
  if(status==='permanent'){
   onlineSay('ACCOUNT BANNATO PERMANENTEMENTE. Accesso online revocato.');
   await onlineLeaveRoom(true);
