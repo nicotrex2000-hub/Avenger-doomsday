@@ -2,7 +2,7 @@
 create table if not exists public.game_saves (
   user_id uuid primary key references auth.users(id) on delete cascade,
   hero_id text not null default 'thor',
-  campaign_round integer not null default 0 check (campaign_round between 0 and 50),
+  campaign_round integer not null default 0 check (campaign_round between 0 and 500),
   campaign_active boolean not null default false,
   arena_id text not null default 'original',
   updated_at timestamptz not null default now()
