@@ -616,7 +616,7 @@ function makeSculptedBody(data){
   }
   return d;
  };
- const min=[-1.35,-.12,-.78],step=.065,nx=41,ny=56,nz=24;
+ const min=[-1.35,-.12,-.78],step=.08,nx=34,ny=46,nz=20;
  const vals=new Float32Array((nx+1)*(ny+1)*(nz+1));
  const ix=(x,y,z)=>(x*(ny+1)+y)*(nz+1)+z;
  for(let x=0;x<=nx;x++)for(let y=0;y<=ny;y++)for(let z=0;z<=nz;z++)
@@ -628,7 +628,7 @@ function makeSculptedBody(data){
  const point=(v)=>[min[0]+v[0]*step,min[1]+v[1]*step,min[2]+v[2]*step];
  const interp=(a,b,va,vb)=>{let t=va/(va-vb);return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]};
  const vertex=p=>{const key=p.map(v=>Math.round(v*10000)).join(',');let n=vertexMap.get(key);if(n===undefined){n=vertices.length/3;vertices.push(...p);vertexMap.set(key,n)}return n};
- const tri=(a,b,c)=>{const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2];const cx=uy*vz-uz*vy,cy=uz*vx-ux*vz,cz=ux*vy-uy*vx;const mx=(a[0]+b[0]+c[0])/3,my=(a[1]+b[1]+c[1])/3,mz=(a[2]+b[2]+c[2])/3,eps=.012;const gx=sdf(mx+eps,my,mz)-sdf(mx-eps,my,mz),gy=sdf(mx,my+eps,mz)-sdf(mx,my-eps,mz),gz=sdf(mx,my,mz+eps)-sdf(mx,my,mz-eps);if(cx*gx+cy*gy+cz*gz<0)indices.push(vertex(a),vertex(c),vertex(b));else indices.push(vertex(a),vertex(b),vertex(c))};
+ const tri=(a,b,c)=>{const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2];const cx=uy*vz-uz*vy,cy=uz*vx-ux*vz,cz=ux*vy-uy*vx;const mx=(a[0]+b[0]+c[0])/3,my=(a[1]+b[1]+c[1])/3,mz=(a[2]+b[2]+c[2])/3;const outwardX=mx,outwardY=my-1.55,outwardZ=mz;if(cx*outwardX+cy*outwardY+cz*outwardZ<0)indices.push(vertex(a),vertex(c),vertex(b));else indices.push(vertex(a),vertex(b),vertex(c))};
  for(let x=0;x<nx;x++)for(let y=0;y<ny;y++)for(let z=0;z<nz;z++){
   const cv=cube.map(([dx,dy,dz])=>{let gx=x+dx,gy=y+dy,gz=z+dz;return {p:[gx,gy,gz],v:vals[ix(gx,gy,gz)]}});
   for(const tet of tetra){
@@ -731,10 +731,13 @@ function makeSculptedBody(data){
  return group;
 }
 function attachSculptedModel(actor){
- // Evita la generazione volumetrica marching-tetrahedra in tempo reale:
- // su telefoni può bloccare il thread grafico prima del primo frame.
- // Mantiene visibile il modello procedurale leggero già creato da buildFighter().
- actor.sculptedModel=null;
+ // Ripristina la silhouette continua e i dettagli specifici del personaggio.
+ // La griglia ridotta e le normali calcolate dalla geometria evitano le costose
+ // valutazioni ripetute della superficie che bloccavano il primo fotogramma.
+ const sculpt=makeSculptedBody(actor.data);
+ actor.model.children.forEach(child=>child.visible=false);
+ actor.model.add(sculpt);
+ actor.sculptedModel=sculpt;
 }
 
 function attachRoleLabel(actor,text,side){let label=document.createElement('div');label.className='fighter-role-label '+(side==='hero'?'hero-role':'enemy-role');label.textContent=text;rendererHost.appendChild(label);actor.roleLabel=label;actor.dead=false;actor.deathProgress=0}
