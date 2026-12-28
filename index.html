@@ -102,7 +102,7 @@
  </div>
  <div class="online-card" id="activeRoomCard" hidden style="margin-top:10px">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><b id="roomTitle">STANZA ONLINE</b><span id="roomCodeDisplay" class="online-code"></span></div>
-  <div id="roomStatus" class="online-status">In attesa di un giocatore reale…</div>
+  <div id="roomStatus" class="online-status">In attesa di un giocatore reale…</div><div id="roomPresenceList" class="small" style="margin:5px 0;color:#ffe08b">PRESENTI NEL SERVER</div>
   <div id="ownerModerationPanel" class="online-card" hidden style="margin:9px 0;border:1px solid #c98720;background:#211a12"><b style="color:#ffd36b">🛡 PANNELLO MODERAZIONE · OWNER</b><div id="moderationTarget" class="small" style="margin:8px 0">In attesa dell’avversario…</div><div class="online-actions"><button id="banSessionBtn" type="button">BAN SESSIONE</button><button id="banPermanentBtn" type="button" style="border-color:#e35d5d;color:#ffaaaa">BAN PERMANENTE</button><button id="unbanPermanentBtn" type="button">SBLOCCA GIOCATORE</button></div><div class="small" style="margin-top:6px">Il BAN permanente impedisce l’accesso online anche dopo un nuovo login. Solo OWNER può revocarlo.</div></div>
   <div class="online-actions"><button id="leaveRoomBtn" type="button">ESCI DALLA STANZA</button><button id="rematchBtn" type="button" hidden>↻ RIVINCITA</button></div>
   <div id="onlineChat" class="online-chat" aria-live="polite"></div>
@@ -1055,10 +1055,10 @@ async function onlineRandomMatch(){if(!onlineClient||!onlineUser||!onlineRoomAct
 async function onlineJoinRoomUI(room,isHost,isGhost=false){
  await onlineLeaveRoom(false);$('hero').disabled=false;$('enemy').disabled=true;$('enemyPicker').hidden=true;$('enemyHeading').textContent='☠ AVVERSARIO SCELTO DAL GIOCATORE';onlineMatch={room:room,isHost:isHost,isGhost:!!isGhost,hostHero:room.host_hero,guestHero:room.guest_hero||null};$('activeRoomCard').hidden=false;onlineModerationRender(room);$('roomCodeDisplay').textContent=room.room_code;$('roomTitle').textContent=isGhost?'SERVER · MODALITÀ GHOST':(room.room_type==='random'?'PARTITA CASUALE':'STANZA PRIVATA');$('roomStatus').textContent=isGhost?'GHOST · PUOI OSSERVARE E SCRIVERE IN CHAT':(room.status==='active'?'Avversario collegato.':'In attesa di un giocatore…');$('onlineChat').innerHTML='';$('rematchBtn').hidden=true;
  onlineChannel=onlineClient.channel('game:'+room.id,{config:{private:true,presence:{key:onlineUser.id}}});
- onlineChannel.on('broadcast',{event:'move'},({payload})=>onlineReceiveMove(payload));
+ onlineChannel.on('broadcast',{event:'move'},({payload})=>onlineReceiveMove(payload));\n onlineChannel.on('presence',{event:'sync'},()=>{const el=$('roomPresenceList');if(!el)return;const people=Object.values(onlineChannel.presenceState()).flat();el.innerHTML='PRESENTI: '+(people.length?people.map(p=>(p.owner?'♛ OWNER · ':'')+onlineEscape(p.username||'Giocatore')+(p.mode==='GHOST'?' (GHOST)':'')).join(' · '):'nessuno');});
  onlineChannel.on('broadcast',{event:'rematch'},()=>{if(!onlineMatch?.isGhost)onlineResetBattle(false)});
  onlineChannel.on('postgres_changes',{event:'UPDATE',schema:'public',table:'online_rooms',filter:'id=eq.'+room.id},payload=>onlineRoomUpdated(payload.new));
- onlineChannel.subscribe(status=>{if(status==='SUBSCRIBED'){onlineChannel.track({user_id:onlineUser.id,username:onlineProfile?.username||'Giocatore',owner:true,mode:isGhost?'GHOST':'PLAYER'})}});
+ onlineChannel.subscribe(status=>{if(status==='SUBSCRIBED'){onlineChannel.track({user_id:onlineUser.id,username:onlineProfile?.username||'Giocatore',owner:onlineIsOwner(onlineProfile),mode:isGhost?'GHOST':'PLAYER'})}});
  if(onlineRoomPoll)clearInterval(onlineRoomPoll);
  onlineRoomPoll=setInterval(async()=>{if(!onlineMatch||onlineMatch.room.id!==room.id||!onlineClient)return;const {data:latest,error}=await onlineClient.from('online_rooms').select('*').eq('id',room.id).maybeSingle();if(error||!latest)return;if(latest.status==='active'&&latest.guest_id)onlineRoomUpdated(latest);else if(latest.status==='cancelled')$('roomStatus').textContent='STANZA CHIUSA · CREA UNA NUOVA PARTITA';},1500);
  onlineLoadChat();onlineSubscribeChat(room.id);
