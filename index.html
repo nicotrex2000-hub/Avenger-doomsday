@@ -101,7 +101,7 @@
  <div class="online-card" id="activeRoomCard" hidden style="margin-top:10px">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><b id="roomTitle">STANZA ONLINE</b><span id="roomCodeDisplay" class="online-code"></span></div>
   <div id="roomStatus" class="online-status">In attesa di un giocatore…</div>
-  <div id="ownerModerationPanel" class="online-card" hidden style="margin:9px 0;border:1px solid #c98720;background:#211a12"><b style="color:#ffd36b">🛡 PANNELLO MODERAZIONE · OWNER</b><div id="moderationTarget" class="small" style="margin:8px 0">In attesa dell’avversario…</div><div class="online-actions"><button id="banSessionBtn" type="button">BAN SESSIONE</button><button id="banPermanentBtn" type="button" style="border-color:#e35d5d;color:#ffaaaa">BAN PERMANENTE</button><button id="unbanPermanentBtn" type="button">SBLOCCA GIOCATORE</button><button id="unbanSessionBtn" type="button">ANNULLA BAN SESSIONE</button></div><div class="small" style="margin-top:6px">Il BAN permanente impedisce l’accesso online anche dopo un nuovo login. Solo OWNER può revocarlo.</div></div>
+  <div id="ownerModerationPanel" class="online-card" hidden style="margin:9px 0;border:1px solid #c98720;background:#211a12"><b style="color:#ffd36b">🛡 PANNELLO MODERAZIONE · OWNER</b><div id="moderationTarget" class="small" style="margin:8px 0">In attesa dell’avversario…</div><div class="online-actions"><button id="banSessionBtn" type="button">BAN SESSIONE</button><button id="banPermanentBtn" type="button" style="border-color:#e35d5d;color:#ffaaaa">BAN PERMANENTE</button><button id="unbanPermanentBtn" type="button">SBLOCCA GIOCATORE</button></div><div class="small" style="margin-top:6px">Il BAN permanente impedisce l’accesso online anche dopo un nuovo login. Solo OWNER può revocarlo.</div></div>
   <div class="online-actions"><button id="leaveRoomBtn" type="button">ESCI DALLA STANZA</button><button id="rematchBtn" type="button" hidden>↻ RIVINCITA</button></div>
   <div id="onlineChat" class="online-chat" aria-live="polite"></div>
   <form id="onlineChatForm" class="online-chat-form"><input id="onlineChatInput" maxlength="300" placeholder="Scrivi un messaggio…" autocomplete="off"><button type="submit">INVIA</button></form>
@@ -1005,10 +1005,10 @@ async function onlineModerationRender(room){
  if(!p){$('moderationTarget').textContent='Giocatore non disponibile.';return}
  onlineModerationTarget=p;
  $('moderationTarget').textContent=p.username+' · '+p.player_id;
- ['banSessionBtn','banPermanentBtn','unbanPermanentBtn','unbanSessionBtn'].forEach(id=>$(id).disabled=false);
+ ['banSessionBtn','banPermanentBtn','unbanPermanentBtn'].forEach(id=>$(id).disabled=false);
  $('banSessionBtn').onclick=()=>onlineModeratePlayer('session_ban');
  $('banPermanentBtn').onclick=()=>{if(confirm('Confermi il BAN PERMANENTE di '+p.username+'? Non potrà più accedere al gioco online.'))onlineModeratePlayer('permanent_ban')};
- $('unbanPermanentBtn').onclick=()=>onlineModeratePlayer('permanent_unban');$('unbanSessionBtn').onclick=()=>onlineModeratePlayer('session_unban');
+ $('unbanPermanentBtn').onclick=()=>onlineModeratePlayer('permanent_unban');
 }
 async function onlineModeratePlayer(action){
  if(!onlineIsOwner(onlineProfile)||!onlineMatch||!onlineModerationTarget)return;
