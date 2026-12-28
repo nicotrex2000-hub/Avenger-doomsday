@@ -939,7 +939,7 @@ async function onlineLoadFriends(){
  if(!onlineClient||!onlineUser)return;
  const [{data:req,error:re},{data:links,error:fe}]=await Promise.all([
   onlineClient.from('friend_requests').select('*').or('requester_id.eq.'+onlineUser.id+',recipient_id.eq.'+onlineUser.id).order('created_at',{ascending:false}),
-  onlineClient.from('friendships').select('*').or('user_low.eq.'+onlineUser.id+',user_high.eq.'+onlineUser.id})
+  onlineClient.from('friendships').select('*').or('user_low.eq.'+onlineUser.id+',user_high.eq.'+onlineUser.id)
  ]);
  if(re)onlineSay('Richieste: '+re.message);if(fe)onlineSay('Amici: '+fe.message);
  const requestRows=req||[],ids=[...new Set(requestRows.flatMap(x=>[x.requester_id,x.recipient_id]).filter(x=>x!==onlineUser.id).concat((links||[]).map(x=>x.user_low===onlineUser.id?x.user_high:x.user_low)))];
