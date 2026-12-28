@@ -731,10 +731,10 @@ function makeSculptedBody(data){
  return group;
 }
 function attachSculptedModel(actor){
- const sculpt=makeSculptedBody(actor.data);
- actor.model.children.forEach(child=>child.visible=false);
- actor.model.add(sculpt);
- actor.sculptedModel=sculpt;
+ // Evita la generazione volumetrica marching-tetrahedra in tempo reale:
+ // su telefoni può bloccare il thread grafico prima del primo frame.
+ // Mantiene visibile il modello procedurale leggero già creato da buildFighter().
+ actor.sculptedModel=null;
 }
 
 function attachRoleLabel(actor,text,side){let label=document.createElement('div');label.className='fighter-role-label '+(side==='hero'?'hero-role':'enemy-role');label.textContent=text;rendererHost.appendChild(label);actor.roleLabel=label;actor.dead=false;actor.deathProgress=0}
