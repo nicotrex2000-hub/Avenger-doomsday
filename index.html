@@ -82,27 +82,7 @@
 #arena .arena-damage-layer.damage-3{opacity:.78;background:linear-gradient(132deg,transparent 28%,#120d0a 28.4%,#bca17c 28.8%,transparent 29.2%),linear-gradient(42deg,transparent 66%,#120d0a 66.3%,#c9b18b 66.7%,transparent 67.1%),linear-gradient(170deg,transparent 78%,#17100b 78.4%,#bca17c 78.8%,transparent 79.2%),radial-gradient(ellipse at 50% 100%,#080706aa,transparent 55%)}
 @media(max-width:600px){.collection-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
-/* ===== VERSIONE 7.8: collezione, profilo e feedback dinamici ===== */
-function showArenaDamage(amount){const layer=$('arenaDamageLayer');if(!layer)return;arenaDamageLevel=Math.min(3,arenaDamageLevel+(amount>=35?2:1));layer.className='arena-damage-layer damage-'+arenaDamageLevel}
-function resetArenaDamage(){arenaDamageLevel=0;const layer=$('arenaDamageLayer');if(layer)layer.className='arena-damage-layer'}
-function refreshDynamicMusic(){if(!audioEnabled)return;let next=selectedMusic;if(pHP<=hero.hp*.3)next='dark';else if(eHP<=villain.hp*.3)next='heroic';if(next===dynamicMusicMood)return;dynamicMusicMood=next;if(musicTimer)clearInterval(musicTimer);musicStep=0;scoreChord();musicTimer=setInterval(scoreChord,(musicPresets[dynamicMusicMood]||musicPresets.epic).tempo)}
-function openFeatureModal(id){const el=$(id);if(el)el.classList.add('open')}
-function closeFeatureModal(id){const el=$(id);if(el)el.classList.remove('open')}
-function renderCharacterCollection(){
- const grid=$('collectionGrid');if(!grid)return;grid.innerHTML='';
- const visible=roster.filter(c=>c.id!=='totti'||onlineIsOwner(onlineProfile));
- visible.forEach(c=>{const card=document.createElement('article');card.className='collection-card';const kind=c.kind==='hero'?'EROE':'CATTIVO';card.innerHTML='<b>'+onlineEscape(c.name)+'</b>'+(c.id==='totti'?' <span class="owner-title">OWNER</span>':'')+'<small>'+kind+'<br>❤️ '+c.hp+' · ⚔ '+c.atk+'<br><b>Mossa:</b> '+onlineEscape(c.move)+'<br>'+onlineEscape(c.desc)+'</small>';grid.append(card)});
-}
-function openOwnPlayerProfile(){const box=$('playerProfileContent');if(!box)return;const p=onlineProfile||{};box.innerHTML='<b>'+onlineEscape(p.username||'Giocatore')+'</b>'+(onlineIsOwner(p)?' <span class="owner-title">OWNER</span>':'')+'<br><small>'+onlineEscape(p.player_id||'Profilo offline')+'</small><hr style="border-color:#425873"><b>Livello:</b> '+onlineLevel(p.xp||0)+'<br><b>XP:</b> '+Number(p.xp||0)+'<br><b>Vittorie online:</b> '+Number(p.wins||0)+'<br><b>Sconfitte online:</b> '+Number(p.losses||0)+'<br><b>Personaggio selezionato:</b> '+onlineEscape(hero?.name||'Thor')+'<br><small>Le statistiche offline restano nella classifica di questo dispositivo.</small>';openFeatureModal('playerProfileModal')}
-$('openCollection')?.addEventListener('click',()=>{renderCharacterCollection();openFeatureModal('collectionModal')});
-$('profileStats')?.addEventListener('click',openOwnPlayerProfile);
-$('profileStats')?.setAttribute('role','button');$('profileStats')?.setAttribute('tabindex','0');
-$('profileStats')?.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openOwnPlayerProfile()}});
-document.querySelectorAll('[data-close-feature]').forEach(b=>b.addEventListener('click',()=>closeFeatureModal(b.dataset.closeFeature)));
-['collectionModal','playerProfileModal'].forEach(id=>$(id)?.addEventListener('click',e=>{if(e.target.id===id)closeFeatureModal(id)}));
-
-</script></head><body>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}</script></head><body>
 <div id="ownerPortalCinema" class="owner-portal-cinema" hidden><div class="owner-portal-panel"><button id="ownerPortalClose" class="owner-portal-close" type="button" aria-label="Chiudi">×</button><div class="owner-portal-kicker">✦ POTERE ESCLUSIVO OWNER ✦</div><h2 id="ownerPortalTitle">IL PORTALE DEL CAPITANO</h2><p id="ownerPortalText">Il Capitano sta aprendo un varco dimensionale…</p><div id="ownerPortalDestinations" class="owner-portal-destinations" hidden><div class="owner-portal-server-toolbar"><b>SERVER ONLINE</b><button id="ownerPortalRefresh" type="button">AGGIORNA LISTA</button></div><div id="ownerPortalServerList" class="owner-portal-server-list">Caricamento server…</div><div class="owner-portal-hint">OWNER può entrare nelle stanze private e osservare quelle piene in modalità GHOST.</div></div><div class="owner-portal-hint">La sequenza si svolge nell’arena 3D.</div></div></div>
 <div id="authGate">
  <div class="auth-card">
@@ -1310,6 +1290,26 @@ try {
  console.error('Errore avvio arena 3D:', error);
  $('status').textContent='Arena 3D non disponibile su questo dispositivo. Puoi comunque scegliere i combattenti.';
 }
+/* ===== VERSIONE 7.8: collezione, profilo e feedback dinamici ===== */
+function showArenaDamage(amount){const layer=$('arenaDamageLayer');if(!layer)return;arenaDamageLevel=Math.min(3,arenaDamageLevel+(amount>=35?2:1));layer.className='arena-damage-layer damage-'+arenaDamageLevel}
+function resetArenaDamage(){arenaDamageLevel=0;const layer=$('arenaDamageLayer');if(layer)layer.className='arena-damage-layer'}
+function refreshDynamicMusic(){if(!audioEnabled)return;let next=selectedMusic;if(pHP<=hero.hp*.3)next='dark';else if(eHP<=villain.hp*.3)next='heroic';if(next===dynamicMusicMood)return;dynamicMusicMood=next;if(musicTimer)clearInterval(musicTimer);musicStep=0;scoreChord();musicTimer=setInterval(scoreChord,(musicPresets[dynamicMusicMood]||musicPresets.epic).tempo)}
+function openFeatureModal(id){const el=$(id);if(el)el.classList.add('open')}
+function closeFeatureModal(id){const el=$(id);if(el)el.classList.remove('open')}
+function renderCharacterCollection(){
+ const grid=$('collectionGrid');if(!grid)return;grid.innerHTML='';
+ const visible=roster.filter(c=>c.id!=='totti'||onlineIsOwner(onlineProfile));
+ visible.forEach(c=>{const card=document.createElement('article');card.className='collection-card';const kind=c.kind==='hero'?'EROE':'CATTIVO';card.innerHTML='<b>'+onlineEscape(c.name)+'</b>'+(c.id==='totti'?' <span class="owner-title">OWNER</span>':'')+'<small>'+kind+'<br>❤️ '+c.hp+' · ⚔ '+c.atk+'<br><b>Mossa:</b> '+onlineEscape(c.move)+'<br>'+onlineEscape(c.desc)+'</small>';grid.append(card)});
+}
+function openOwnPlayerProfile(){const box=$('playerProfileContent');if(!box)return;const p=onlineProfile||{};box.innerHTML='<b>'+onlineEscape(p.username||'Giocatore')+'</b>'+(onlineIsOwner(p)?' <span class="owner-title">OWNER</span>':'')+'<br><small>'+onlineEscape(p.player_id||'Profilo offline')+'</small><hr style="border-color:#425873"><b>Livello:</b> '+onlineLevel(p.xp||0)+'<br><b>XP:</b> '+Number(p.xp||0)+'<br><b>Vittorie online:</b> '+Number(p.wins||0)+'<br><b>Sconfitte online:</b> '+Number(p.losses||0)+'<br><b>Personaggio selezionato:</b> '+onlineEscape(hero?.name||'Thor')+'<br><small>Le statistiche offline restano nella classifica di questo dispositivo.</small>';openFeatureModal('playerProfileModal')}
+$('openCollection')?.addEventListener('click',()=>{renderCharacterCollection();openFeatureModal('collectionModal')});
+$('profileStats')?.addEventListener('click',openOwnPlayerProfile);
+$('profileStats')?.setAttribute('role','button');$('profileStats')?.setAttribute('tabindex','0');
+$('profileStats')?.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openOwnPlayerProfile()}});
+document.querySelectorAll('[data-close-feature]').forEach(b=>b.addEventListener('click',()=>closeFeatureModal(b.dataset.closeFeature)));
+['collectionModal','playerProfileModal'].forEach(id=>$(id)?.addEventListener('click',e=>{if(e.target.id===id)closeFeatureModal(id)}));
+
+
 </script><script>(function(){const menu=document.getElementById("settingsMenu"),close=document.getElementById("closeSettings"),toggle=document.getElementById("settingsButton");if(close)close.onclick=function(){menu.setAttribute("hidden","");menu.style.setProperty("display","none","important");if(toggle){toggle.setAttribute("aria-expanded","false");toggle.focus()}};const sel=document.getElementById("versionSelect");if(sel)sel.onchange=function(){if(sel.value==="6.1"){location.href="https://nicotrex2000-hub.github.io/Avenger-doomsday/?v=61";return;}if(sel.value==="5.7"){location.href="https://nicotrex2000-hub.github.io/Avenger-doomsday/?v=57";return;}if(sel.value==="5.6"){location.href="https://nicotrex2000-hub.github.io/Avenger-doomsday/?v=56";return;}if(sel.value==="5.5"||sel.value==="5.4"){location.href="https://nicotrex2000-hub.github.io/Avenger-doomsday/?v=55";return;}location.href="https://nicotrex2000-hub.github.io/Avenger-doomsday/versioni/"+sel.value+".html"};document.addEventListener("keydown",function(e){if(e.key==="Escape"){const m=document.getElementById("settingsMenu"),b=document.getElementById("settingsButton");if(m&&!m.hasAttribute("hidden")){m.setAttribute("hidden","");m.style.setProperty("display","none","important");if(b)b.setAttribute("aria-expanded","false")}}})})();</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
