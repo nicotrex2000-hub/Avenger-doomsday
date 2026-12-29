@@ -139,7 +139,7 @@
   <div class="online-grid">
    <div class="online-card"><b>⚔️ 2 CONTRO 2</b><div class="small">Due squadre da due giocatori, con alleati e avversari sincronizzati.</div><span class="tag">IN SVILUPPO</span></div>
    <div class="online-card"><b>🌌 BOSS RAID COOPERATIVO</b><div class="small">Squadra di eroi contro un boss con salute condivisa e ricompensa comune.</div><span class="tag">IN SVILUPPO</span></div>
-   <div class="online-card"><b>🏅 TORNEO · 8 GIOCATORI</b><div class="small">Tabellone a eliminazione: quarti, semifinali e finale.</div><span class="tag">IN SVILUPPO</span></div>
+   <div class="online-card"><b>🏅 TORNEO MONDIALE · 16 POSTI</b><div class="small">Lobby da sedici partecipanti: puoi riempire manualmente i posti liberi con bot.</div><span class="tag">IN SVILUPPO</span></div>
    <div class="online-card"><b>💀 SOPRAVVIVENZA A ONDATE</b><div class="small">Nemici progressivamente più forti e record delle ondate superate.</div><span class="tag">IN SVILUPPO</span></div>
    <div class="online-card"><b>🎙️ CHAT VOCALE WEBRTC</b><div class="small">Audio in tempo reale con microfono attivabile, segnalazione sicura e supporto TURN quando necessario.</div><span class="tag">IN SVILUPPO</span></div>
   </div>
@@ -1145,14 +1145,14 @@ async function onlineJoinRoomUI(room,isHost,isGhost=false){
 function onlineRoomUpdated(room){if(!onlineMatch||room.id!==onlineMatch.room.id)return;onlineMatch.room=room;if(room.status==='active'&&room.guest_id){if(onlineMatch.isGhost){$('roomStatus').textContent='GHOST · PARTITA IN CORSO';onlineStartGhostView(room)}else{$('roomStatus').textContent='AVVERSARIO COLLEGATO · PARTITA IN CORSO';onlineStartBattle(room)}}if(room.status==='finished'){$('roomStatus').textContent='PARTITA CONCLUSA';if(!onlineMatch.isGhost)$('rematchBtn').hidden=false}onlineModerationRender(room);onlineCheckBanStatus();}
 function onlineStartGhostView(room){if(!onlineMatch?.isGhost||onlineMatch.started||!room.guest_id)return;onlineMatch.started=true;onlineMatch.room=room;hero=roster.find(x=>x.kind==='hero'&&x.id===room.host_hero)||roster.find(x=>x.id==='thor');villain=roster.find(x=>x.kind==='hero'&&x.id===room.guest_hero)||roster.find(x=>x.id==='thor');fillMenus();$('hero').value=hero.id;if(!$('enemy').querySelector('option[value="'+villain.id+'"]')){const opt=document.createElement('option');opt.value=villain.id;opt.textContent=villain.name;$('enemy').append(opt)}$('enemy').value=villain.id;$('enemyPicker').hidden=true;$('enemyHeading').textContent='☠ GIOCATORI DEL SERVER';setMatch();onlineTurn='spectator';onlineMatch.seenMoves=new Set();onlineSetPlayerNames(room);$('hero').disabled=true;$('enemy').disabled=true;['attack','special','dodge','guard'].forEach(id=>$(id).disabled=true);$('replayButton').disabled=true;$('status').textContent='MODALITÀ GHOST · OSSERVAZIONE LIVE';$('roomStatus').textContent='GHOST · PUOI OSSERVARE E SCRIVERE IN CHAT';onlineSay('Sei entrato come GHOST. Puoi osservare la partita e usare la chat, ma non puoi combattere.',true);}
 async function onlineStartBattle(room){
- if(!onlineMatch||onlineMatch.started)return;
+ if(!onlineMatch||onlineMatch.started||onlineMatch.starting)return;onlineMatch.starting=true;
  if(!onlineSavedHero){onlineSavedHero=hero;onlineSavedVillain=villain}
  onlineMatch.room=room;
  if(room.game_mode==='duel'&&onlineMatch.isHost&&!room.guest_id){
   const {data:manualBots,error:botError}=await onlineClient.from('online_room_bots').select('slot,hero_id,bot_id').eq('room_id',room.id).order('slot');
-  if(botError){$('roomStatus').textContent='Impossibile caricare il bot: '+botError.message;return}
+  if(botError){onlineMatch.starting=false;$('roomStatus').textContent='Impossibile caricare il bot: '+botError.message;return}
   if(manualBots?.length){
-   onlineMatch.started=true;onlineMatch.isBot=true;hero=roster.find(x=>x.kind==='hero'&&x.id===room.host_hero)||hero;villain=roster.find(x=>x.kind==='villain'&&x.id===manualBots[0].hero_id)||roster.find(x=>x.id==='doom');
+   onlineMatch.started=true;onlineMatch.starting=false;onlineMatch.isBot=true;hero=roster.find(x=>x.kind==='hero'&&x.id===room.host_hero)||hero;villain=roster.find(x=>x.kind==='villain'&&x.id===manualBots[0].hero_id)||roster.find(x=>x.id==='doom');
    villain={...villain,id:'manual-'+manualBots[0].bot_id,name:manualBots[0].bot_id,desc:'Bot aggiunto manualmente dal creatore della lobby.'};
    fillMenus();$('hero').value=hero.id;if(!$('enemy').querySelector('option[value="'+villain.id+'"]')){const opt=document.createElement('option');opt.value=villain.id;opt.textContent=villain.name;$('enemy').append(opt)}$('enemy').value=villain.id;$('enemyPicker').hidden=true;$('enemyHeading').textContent='☠ BOT AGGIUNTO MANUALMENTE';setMatch();onlineMatch.localSide='host';onlineTurn='local';$('hero').disabled=true;$('enemy').disabled=true;$('roomTitle').textContent='PARTITA CONTRO BOT';$('roomStatus').textContent='BOT MANUALE · TOCCA A TE';$('status').textContent='DUELLO ONLINE · '+hero.name+' contro '+villain.name;$('matchup').textContent=hero.name+' vs '+villain.name+' — bot aggiunto manualmente';$('replayButton').onclick=()=>onlineResetBattle(true);onlineSay('Il bot che hai aggiunto è entrato nella partita.',true);return;
   }
@@ -1163,12 +1163,12 @@ async function onlineStartBattle(room){
    onlineClient.from('online_room_bots').select('slot,team,hero_id,is_ready,bot_id').eq('room_id',room.id).order('slot')
   ]);
   const players=pr.data||[],bots=br.data||[];
-  if(pr.error||br.error||players.length+bots.length!==4){$('roomStatus').textContent='2 CONTRO 2 · IN ATTESA DEI 4 POSTI';return}
+  if(pr.error||br.error||players.length+bots.length!==4){onlineMatch.starting=false;$('roomStatus').textContent='2 CONTRO 2 · IN ATTESA DEI 4 POSTI';return}
   const ids=players.map(p=>p.user_id);
   const {data:profiles}=ids.length?await onlineClient.from('player_profiles').select('user_id,username,player_id').in('user_id',ids):{data:[]};
   if(!onlineMatch||onlineMatch.room.id!==room.id||onlineMatch.started)return;
   const entries=[...players.map(p=>({...p,isBot:false})),...bots.map(b=>({...b,user_id:'bot:'+room.id+':'+b.slot,isBot:true}))].sort((a,b)=>a.slot-b.slot);
-  onlineMatch.started=true;onlineMatch.teamPlayers=entries;onlineMatch.teamProfiles=profiles||[];
+  onlineMatch.started=true;onlineMatch.starting=false;onlineMatch.teamPlayers=entries;onlineMatch.teamProfiles=profiles||[];
   const profileMap=new Map((profiles||[]).map(p=>[p.user_id,p]));
   const localRow=players.find(p=>p.user_id===onlineUser.id);
   if(!localRow){onlineMatch.started=false;$('roomStatus').textContent='ERRORE: giocatore non presente nella squadra';return}
@@ -1203,7 +1203,7 @@ async function onlineStartBattle(room){
   $('matchup').textContent='SQUADRA '+onlineMatch.localTeam+' contro SQUADRA '+(onlineMatch.localTeam===1?2:1);
   $('replayButton').textContent='↻ RIVINCITA';onlineSay('2 contro 2 iniziato: bot inseriti manualmente inclusi nella squadra. Gli attacchi colpiscono soltanto la squadra avversaria.',true);updateHud();if(onlineMatch.isHost&&bots.length)startTeam2v2BotAI();return;
  }
- onlineMatch.started=true;
+ onlineMatch.started=true;onlineMatch.starting=false;
  const localHero=roster.find(x=>x.kind==='hero'&&x.id===(onlineMatch.isHost?room.host_hero:room.guest_hero))||hero;
  const opponentHero=roster.find(x=>x.kind==='hero'&&x.id===(onlineMatch.isHost?room.guest_hero:room.host_hero))||roster.find(x=>x.id==='thor');
  hero=localHero;villain=opponentHero;fillMenus();$('hero').value=hero.id;if(!$('enemy').querySelector('option[value="'+villain.id+'"]')){const opt=document.createElement('option');opt.value=villain.id;opt.textContent=villain.name;$('enemy').append(opt)}$('enemy').value=villain.id;$('enemyPicker').hidden=true;$('enemyHeading').textContent='☠ AVVERSARIO ONLINE';setMatch();onlineMatch.localSide=onlineMatch.isHost?'host':'guest';onlineTurn='local';onlineMatch.seenMoves=new Set();onlineSetPlayerNames(room);$('hero').disabled=true;$('enemy').disabled=true;$('replayButton').onclick=()=>onlineResetBattle(true);$('status').textContent='DUELLO ONLINE · '+hero.name+' contro '+villain.name;$('roomStatus').textContent='PARTITA IN CORSO · '+(onlineTurn==='local'?'TOCCA A TE':'TOCCA ALL’AVVERSARIO');onlineSay('Partita online iniziata! Attacca quando vuoi: anche l’avversario può attaccare contemporaneamente.',true);$('replayButton').textContent='↻ RIVINCITA';
