@@ -1148,6 +1148,15 @@ async function onlineStartBattle(room){
  if(!onlineMatch||onlineMatch.started)return;
  if(!onlineSavedHero){onlineSavedHero=hero;onlineSavedVillain=villain}
  onlineMatch.room=room;
+ if(room.game_mode==='duel'&&onlineMatch.isHost&&!room.guest_id){
+  const {data:manualBots,error:botError}=await onlineClient.from('online_room_bots').select('slot,hero_id,bot_id').eq('room_id',room.id).order('slot');
+  if(botError){$('roomStatus').textContent='Impossibile caricare il bot: '+botError.message;return}
+  if(manualBots?.length){
+   onlineMatch.started=true;onlineMatch.isBot=true;hero=roster.find(x=>x.kind==='hero'&&x.id===room.host_hero)||hero;villain=roster.find(x=>x.kind==='villain'&&x.id===manualBots[0].hero_id)||roster.find(x=>x.id==='doom');
+   villain={...villain,id:'manual-'+manualBots[0].bot_id,name:manualBots[0].bot_id,desc:'Bot aggiunto manualmente dal creatore della lobby.'};
+   fillMenus();$('hero').value=hero.id;if(!$('enemy').querySelector('option[value="'+villain.id+'"]')){const opt=document.createElement('option');opt.value=villain.id;opt.textContent=villain.name;$('enemy').append(opt)}$('enemy').value=villain.id;$('enemyPicker').hidden=true;$('enemyHeading').textContent='☠ BOT AGGIUNTO MANUALMENTE';setMatch();onlineMatch.localSide='host';onlineTurn='local';$('hero').disabled=true;$('enemy').disabled=true;$('roomTitle').textContent='PARTITA CONTRO BOT';$('roomStatus').textContent='BOT MANUALE · TOCCA A TE';$('status').textContent='DUELLO ONLINE · '+hero.name+' contro '+villain.name;$('matchup').textContent=hero.name+' vs '+villain.name+' — bot aggiunto manualmente';$('replayButton').onclick=()=>onlineResetBattle(true);onlineSay('Il bot che hai aggiunto è entrato nella partita.',true);return;
+  }
+ }
  if(room.game_mode==='team_2v2'){
   const [pr,br]=await Promise.all([
    onlineClient.from('online_room_players').select('user_id,slot,team,hero_id,is_ready').eq('room_id',room.id).order('slot'),
@@ -1210,7 +1219,7 @@ function team2v2RebuildActors(){
   const actor=buildFighter(data,slots[index]);attachSculptedModel(actor);
   const profile=profileMap.get(p.user_id)||{},isOwn=Number(p.team)===onlineMatch.localTeam;
   actor.userId=p.user_id;actor.isBot=!!p.isBot;actor.team=Number(p.team);actor.hp=data.hp;actor.maxHp=data.hp;actor.username=p.isBot?(p.bot_id||'BOT'):profile.username||('Giocatore '+p.slot);actor.slot=p.slot;actor.guarding=false;actor.dodging=false;
-  attachRoleLabel((actor.username+' · '+data.name).toUpperCase(),isOwn?'hero':'enemy');
+  attachRoleLabel(actor,(actor.username+' · '+data.name).toUpperCase(),isOwn?'hero':'enemy');
   actor.root.rotation.y=isOwn?Math.PI/2:-Math.PI/2;actor.root.scale.setScalar(1.02);
   if(!p.isBot&&onlineIsOwner(profile))addOwnerCostume(actor);
   onlineMatch.teamActors[p.user_id]=actor;
