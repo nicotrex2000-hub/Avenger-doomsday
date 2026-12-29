@@ -1243,7 +1243,7 @@ async function onlineStartBattle(room){
    const profile=profileMap.get(p.user_id)||{};
    actor.userId=p.user_id;actor.isBot=!!p.isBot;actor.team=Number(p.team);actor.hp=data.hp;actor.maxHp=data.hp;actor.username=p.isBot?(p.bot_id||'BOT'):profile.username||('Giocatore '+p.slot);actor.slot=p.slot;actor.guarding=false;
    attachRoleLabel(actor,(actor.username+' · '+data.name).toUpperCase(),isOwn?'hero':'enemy');
-   actor.root.rotation.y=isOwn?Math.PI/2:-Math.PI/2;actor.root.scale.setScalar(1.02);
+   actor.root.rotation.y=Number(p.team)===1?Math.PI/2:-Math.PI/2;actor.root.scale.setScalar(1.02);
    if(!p.isBot&&onlineIsOwner(profile))addOwnerCostume(actor);
    onlineMatch.teamActors[p.user_id]=actor;
    if(p.user_id===onlineUser.id)actors.player=actor;
